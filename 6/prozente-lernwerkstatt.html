@@ -18,6 +18,9 @@ body{font-size:19px;line-height:1.35;padding-bottom:120px}
 header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 header .top{display:flex;align-items:center;gap:10px}
 header h1{font-size:22px;margin:0;font-weight:800}
+.codeBtn{font:inherit;font-size:14px;font-weight:700;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:40px}
+.codeBox{display:flex;gap:10px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:700}
+.codeBox input{font:inherit;font-size:24px;font-weight:800;width:110px;border:3px solid #9fb3c8;border-radius:10px;padding:4px 10px}
 .leiste{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .leiste button{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#dbe7f3;min-height:48px;padding:3px}
 .leiste button.on{color:var(--blue);background:#fff;border-color:#fff}
@@ -143,7 +146,8 @@ main{max-width:980px;margin:0 auto;padding:16px}
 <body>
 
 <header>
-  <div class="top"><h1>% Prozente · Lernwerkstatt</h1><span style="color:#cfe2f5;margin-left:auto;font-size:14px">Mathe 6 · Brüche · Std. 14/15</span></div>
+  <div class="top"><h1>% Prozente · Lernwerkstatt</h1><span style="color:#cfe2f5;margin-left:auto;font-size:14px">Mathe 6 · Brüche · Std. 14/15</span><button id="codeBtn" class="codeBtn">🔓 Code</button></div>
+  <div id="codeBox" class="codeBox hidden"><span>Code vom Lehrer:</span><input id="codeIn" type="text" inputmode="numeric" autocomplete="off" maxlength="6"><button id="codeOk" class="btn main">Freischalten</button><span id="codeFb"></span></div>
   <nav class="leiste" id="leiste"></nav>
 </header>
 
@@ -691,6 +695,23 @@ $('#xNext').onclick = () => {
   $('#xEnd').innerHTML = `<div class="vorne"><div style="font-size:64px;font-weight:900">${xr} / 4</div><p style="font-size:21px">${msg}</p><p style="font-size:19px;font-weight:700">✂️ Jetzt: Laufzettel fertig machen, am Rahmen ausschneiden und ins Merkheft kleben.</p><p class="muted">Richtige Lösungen: ${X.map(t => t.show + ' ' + (t.ans[0] === 'fr' ? fr(t.soll[0], t.soll[1]) : t.soll[0] + ' %')).join(' &nbsp;·&nbsp; ')}</p></div>`;
   fertig.exit = true; leiste();
 };
+
+/* ================= CODE: alles freischalten (falls die App hängt / nach Neuladen) ================= */
+$('#codeBtn').onclick = () => { $('#codeBox').classList.toggle('hidden'); setActive(null); $('#codeIn').value = ''; $('#codeFb').textContent = ''; if (!$('#codeBox').classList.contains('hidden')) $('#codeIn').focus(); };
+function freischalten() {
+  if ($('#codeIn').value.trim() !== '100') { $('#codeFb').textContent = '❌ Falscher Code'; $('#codeFb').style.color = 'var(--red)'; return; }
+  soFertig = true; fertig.so = true;
+  [S1, S2, S3, S4].forEach(st => {
+    ['B', 'C', 'D', 'E', 'F'].forEach(k => $(`#${st.id}${k}`).classList.remove('zu'));
+    $$(`#${st.id} .lzL`).forEach(x => x.classList.remove('hidden'));
+    setStufe(st, 3);
+  });
+  $('#codeIn').blur(); $('#codeFb').textContent = '✅ Alles freigeschaltet – geh zu deiner Station.'; $('#codeFb').style.color = 'var(--green)';
+  leiste();
+  setTimeout(() => $('#codeBox').classList.add('hidden'), 2500);
+}
+$('#codeOk').onclick = freischalten;
+$('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') freischalten(); });
 
 go('start');
 </script>
