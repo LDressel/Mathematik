@@ -18,7 +18,7 @@ body{font-size:19px;line-height:1.35;padding-bottom:120px}
 header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 header .top{display:flex;align-items:center;gap:10px}
 header h1{font-size:22px;margin:0;font-weight:800}
-.leiste{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.leiste{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .leiste button{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#dbe7f3;min-height:48px;padding:3px}
 .leiste button.on{color:var(--blue);background:#fff;border-color:#fff}
 .leiste button.done{border-color:#9be19a}
@@ -219,18 +219,7 @@ main{max-width:980px;margin:0 auto;padding:16px}
   <div class="card hidden" id="xEnd"></div>
 </section>
 
-<!-- ===== HA ===== -->
-<section id="ha" class="hidden">
-  <div class="card">
-    <h2>🏠 Hausaufgabe</h2>
-    <div class="merk" style="background:#fff">
-      <p style="margin:0 0 10px"><b>1.</b> Laufzettel fertig machen: Alle Regeln und Beispiele stehen drauf, alle Smileys sind angekreuzt.<br>Dann am <b>Rahmen ausschneiden</b> und ins <b>Merkheft</b> kleben.</p>
-      <p style="margin:0"><b>2.</b> Buch S. 24 <b>Nr. 3 b)</b> und <b>Nr. 5 a)</b> ins Heft. Schreib immer den Hunderterbruch dazwischen:<br>
-      <span id="haBsp" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:700"></span></p>
-    </div>
-    <p class="muted">Du hängst bei einer Station? Schau dir dort nochmal das <b>Musterbeispiel</b> an.</p>
-  </div>
-</section>
+
 
 </main>
 
@@ -276,7 +265,7 @@ $('#padK').addEventListener('click', e => {
 const TABS = [
   { id: 'start', t: '🛍️ Start' }, { id: 'so', t: '🧭 So geht\'s' },
   { id: 's1', t: '1 · Hunderter' }, { id: 's2', t: '2 · Bruch → %' }, { id: 's3', t: '3 · % → Bruch' }, { id: 's4', t: '4 · Dezimal' },
-  { id: 'spiel', t: '★ Spiel' }, { id: 'exit', t: '🏁 Exit' }, { id: 'ha', t: '🏠 HA' }
+  { id: 'spiel', t: '★ Spiel' }, { id: 'exit', t: '🏁 Exit' }
 ];
 let cur = 'start', soFertig = false; const fertig = {};
 function leiste() {
@@ -685,11 +674,10 @@ $('#xNext').onclick = () => {
   if (xi < 4) return xShow();
   $('#xTask').classList.add('hidden'); $('#xEnd').classList.remove('hidden');
   const msg = xr === 4 ? '🌟 Alles richtig! Du kannst Prozente umwandeln.' : xr === 3 ? '👍 Fast alles! Schau dir die Station mit dem Fehler nochmal an.' : '💪 Schau dir die Musterbeispiele auf deinem Laufzettel nochmal an. Nächste Stunde üben wir weiter.';
-  $('#xEnd').innerHTML = `<div class="vorne"><div style="font-size:64px;font-weight:900">${xr} / 4</div><p style="font-size:21px">${msg}</p><p class="muted">Richtige Lösungen: ${X.map(t => t.show + ' ' + (t.ans[0] === 'fr' ? fr(t.soll[0], t.soll[1]) : t.soll[0] + ' %')).join(' &nbsp;·&nbsp; ')}</p></div>`;
+  $('#xEnd').innerHTML = `<div class="vorne"><div style="font-size:64px;font-weight:900">${xr} / 4</div><p style="font-size:21px">${msg}</p><p style="font-size:19px;font-weight:700">✂️ Jetzt: Laufzettel fertig machen, am Rahmen ausschneiden und ins Merkheft kleben.</p><p class="muted">Richtige Lösungen: ${X.map(t => t.show + ' ' + (t.ans[0] === 'fr' ? fr(t.soll[0], t.soll[1]) : t.soll[0] + ' %')).join(' &nbsp;·&nbsp; ')}</p></div>`;
   fertig.exit = true; leiste();
 };
 
-$('#haBsp').innerHTML = `${k2(3, 4)} &nbsp;&nbsp;&nbsp; ${k4d('0,30', 30)}`;
 go('start');
 </script>
 </body>
