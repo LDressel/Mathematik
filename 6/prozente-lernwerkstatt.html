@@ -93,7 +93,8 @@ main{max-width:980px;margin:0 auto;padding:16px}
 .niveau{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:20px;margin:8px 0}
 .niveau .lv{font-weight:800;background:var(--blueSoft);color:var(--blue);border-radius:10px;padding:4px 10px;text-align:center}
 .loes{border:2px solid #dbe3ec;border-radius:14px;padding:10px 14px;margin:8px 0}
-.loes .items{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:22px;margin-top:8px}
+.loes .items{display:flex;flex-wrap:wrap;gap:14px 30px;font-size:22px;margin-top:8px}
+.loes .items span{display:inline-flex;align-items:center;gap:4px}
 /* Schritte-Spiel */
 .karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
 .karte{font:inherit;font-size:18px;font-weight:700;text-align:left;border:2px solid #c9d6e3;background:#fff;border-radius:14px;padding:12px 14px;min-height:60px;color:var(--ink)}
@@ -122,6 +123,10 @@ main{max-width:980px;margin:0 auto;padding:16px}
 .vorne{text-align:center;padding:26px 10px}
 .vorne .e{font-size:70px}
 .stern{color:#c47d00}
+.op2{display:inline-flex;flex-direction:column;align-items:center;line-height:1;margin:0 -6px;vertical-align:middle}
+.op2 .l{font-size:15px;font-weight:800;color:var(--muted)}
+.op2 svg{width:62px;height:12px;display:block}
+.op2 .eq{margin:2px 0}
 @media (max-width:820px){.leiste{grid-template-columns:repeat(5,1fr)}.ablauf div{font-size:11px}.duell{grid-template-columns:1fr}.vs{text-align:center}#pad .k{grid-template-columns:repeat(7,1fr)}}
 </style>
 </head>
@@ -231,6 +236,9 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const isZ = d => [10,100,1000].includes(+d);
 const fr = (n, d) => `<span class="fr${isZ(d) ? ' z' : ''}"><span>${n}</span><span>${d}</span></span>`;
+const ARC_O = '<svg viewBox="0 0 50 10" preserveAspectRatio="none"><path d="M3 9 Q25 -5 47 9" fill="none" stroke="#5d6b7a" stroke-width="1.8"/><path d="M41 4.5 L47 9 L40 9.8" fill="none" stroke="#5d6b7a" stroke-width="1.6"/></svg>';
+const ARC_U = '<svg viewBox="0 0 50 10" preserveAspectRatio="none"><path d="M3 1 Q25 15 47 1" fill="none" stroke="#5d6b7a" stroke-width="1.8"/><path d="M41 5.5 L47 1 L40 0.2" fill="none" stroke="#5d6b7a" stroke-width="1.6"/></svg>';
+const opEq = l => `<span class="op2"><span class="l">${l}</span>${ARC_O}<span class="eq">=</span>${ARC_U}<span class="l">${l}</span></span>`;
 const dez = h => (h / 100).toFixed(2).replace('.', ',');
 let sid = 0;
 const slot = () => `<span class="slot" data-s="${sid++}"></span>`;
@@ -474,7 +482,7 @@ const S2 = {
   auftrag: '⚔️ Rabatt-Duell: Welcher Shop gibt mehr Rabatt? Mach aus dem Bruch zuerst einen Bruch mit dem Nenner 100.',
   regel: ['Ich ', ['erweitere', 'addiere', 'vertausche'], ' oder ', ['kürze', 'subtrahiere', 'multipliziere'], ' den Bruch, bis im Nenner ', ['100', '10', '1'], ' steht. Dann schreibe ich den ', ['Zähler', 'Nenner'], ' als Prozentsatz.'],
   regelText: 'Ich erweitere oder kürze den Bruch, bis im Nenner 100 steht. Dann schreibe ich den Zähler als Prozentsatz.',
-  lzLoesung: `${fr(3, 4)} <span class="muted">·25</span> = ${fr('<b>75</b>', '<b>100</b>')} = <b>75 %</b> &nbsp;&nbsp;&nbsp;&nbsp; ${fr(27, 300)} <span class="muted">:3</span> = ${fr('<b>9</b>', '<b>100</b>')} = <b>9 %</b>`,
+  lzLoesung: `${fr(3, 4)} ${opEq('·25')} ${fr('<b>75</b>', '<b>100</b>')} = <b>75 %</b> &nbsp;&nbsp;&nbsp;&nbsp; ${fr(27, 300)} ${opEq(':3')} ${fr('<b>9</b>', '<b>100</b>')} = <b>9 %</b>`,
   weiter: weiter(3),
   entdecken(box, done) {
     const D = [{ n: 1, d: 4, b: 20 }, { n: 3, d: 5, b: 55 }, { n: 7, d: 20, b: 40 }, { n: 3, d: 20, b: 15 }, { n: 33, d: 300, b: 10 }];
@@ -485,7 +493,7 @@ const S2 = {
         <div class="duell"><div class="shop"><div class="n">🏬 Shop A</div><div class="tag">Spare ${fr(t.n, t.d)}</div></div><div class="vs">VS</div><div class="shop"><div class="n">🏪 Shop B</div><div class="tag">−${t.b} %</div></div></div>
         <div class="schritt akt" id="d1"><div class="t">① Mach aus ${fr(t.n, t.d)} einen Bruch mit dem Nenner 100.</div>
           <div class="row"><button class="btn" data-op="e">· erweitern mit</button><button class="btn" data-op="k">: kürzen mit</button>${slot()}<button class="btn main" id="dTry">Ausprobieren ➜</button><button class="btn tipp" id="dT">💡 Tipp</button></div><div id="d1Fb"></div></div>
-        <div class="schritt hidden" id="d2"><div class="t">② Wie viel Prozent sind das?</div><div class="row huge">${fr(t.n, t.d)} = ${fr(t.n * 100 / t.d, 100)} = ${slot()} %<button class="btn main" id="dP2">✔ Prüfen</button></div><div id="d2Fb"></div></div>
+        <div class="schritt hidden" id="d2"><div class="t">② Wie viel Prozent sind das?</div><div class="row huge"><span id="d2row"></span><button class="btn main" id="dP2">✔ Prüfen</button></div><div id="d2Fb"></div></div>
         <div class="schritt hidden" id="d3"><div class="t">③ Welcher Shop gibt mehr Rabatt?</div><div class="row"><button class="btn" data-w="A">🏬 Shop A</button><button class="btn" data-w="B">🏪 Shop B</button><button class="btn" data-w="g">gleich viel</button></div><div id="d3Fb"></div></div>`;
       box.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { op = b.dataset.op; box.querySelectorAll('[data-op]').forEach(x => x.classList.toggle('sel', x === b)); });
       $('#dT').onclick = () => fb($('#d1Fb'), 'info', t.d < 100 ? `Nullmacher: ${t.d} · ☐ = 100. Welche Zahl passt?` : `${t.d} ist zu groß. Kürze: ${t.d} : ☐ = 100.`);
@@ -496,7 +504,8 @@ const S2 = {
         const nn = op === 'e' ? t.n * f : t.n / f, dd = op === 'e' ? t.d * f : t.d / f;
         if (dd === 100 && Number.isInteger(nn)) {
           mark(s, true); box.querySelectorAll('[data-op]').forEach(x => x.disabled = true); $('#dTry').disabled = true;
-          fb($('#d1Fb'), 'good', `✓ ${fr(t.n, t.d)} ${op === 'e' ? '·' : ':'}${f} = ${fr(nn, 100)}`);
+          fb($('#d1Fb'), 'good', `✓ <span class="row" style="display:inline-flex;gap:6px;font-size:24px">${fr(t.n, t.d)} ${opEq((op === 'e' ? '·' : ':') + f)} ${fr(nn, 100)}</span>`);
+          $('#d2row').innerHTML = `${fr(t.n, t.d)} ${opEq((op === 'e' ? '·' : ':') + f)} ${fr(nn, 100)} = ${slot()} %`;
           $('#d2').classList.remove('hidden'); setActive($('#d2 .slot'));
         } else { mark(s, false); fb($('#d1Fb'), 'bad', Number.isInteger(dd) && Number.isInteger(nn) ? `Dann steht im Nenner ${dd} – nicht 100. Probier eine andere Zahl.` : 'Das geht nicht ohne Rest. Probier etwas anderes.'); }
       };
@@ -526,20 +535,20 @@ const S3 = {
   auftrag: '🏷️ Preisschild rückwärts: Schreib den Prozentsatz als Bruch und kürze so weit wie möglich.',
   regel: ['Ich schreibe den Prozentsatz als Bruch mit dem Nenner ', ['100', '10', '1000'], '. Dann ', ['kürze', 'erweitere', 'addiere'], ' ich ', ['so weit wie möglich', 'einmal mit 2', 'mit 100'], '.'],
   regelText: 'Ich schreibe den Prozentsatz als Bruch mit dem Nenner 100. Dann kürze ich so weit wie möglich.',
-  lzLoesung: `60 % = ${fr('<b>60</b>', 100)} <span class="muted">:20</span> = ${fr('<b>3</b>', '<b>5</b>')} &nbsp;&nbsp;&nbsp;&nbsp; 8 % = ${fr('<b>8</b>', 100)} <span class="muted">:4</span> = ${fr('<b>2</b>', '<b>25</b>')}`,
+  lzLoesung: `60 % = ${fr('<b>60</b>', 100)} ${opEq(':20')} ${fr('<b>3</b>', '<b>5</b>')} &nbsp;&nbsp;&nbsp;&nbsp; 8 % = ${fr('<b>8</b>', 100)} ${opEq(':4')} ${fr('<b>2</b>', '<b>25</b>')}`,
   weiter: weiter(4),
   entdecken(box, done) {
     const P = [[50, 'Das ist <b>die Hälfte</b>!'], [25, 'Das ist <b>ein Viertel</b>!'], [20, 'Das ist <b>ein Fünftel</b>!'], [75, 'Das sind <b>drei Viertel</b>!'], [4, '4 von 100 sind so viel wie 1 von 25.'], [35, '']];
     let i = 0;
     const show = () => {
-      const [p, txt] = P[i]; let z = p, n = 100;
+      const [p, txt] = P[i]; let z = p, n = 100; const schritte = [];
       box.innerHTML = `<div class="muted">Schild ${i + 1} von ${P.length}</div>
         <div class="row" style="gap:24px;align-items:center"><div class="shop"><div class="n">Black Friday</div><div class="tag">−${p} %</div></div>${feld(p, 'mini')}</div>
         <div class="schritt akt"><div class="t">① Schreib ${p} % als Bruch mit dem Nenner 100.</div><div class="row huge">${p} % = ${fr(slot(), 100)}<button class="btn main" id="pP">✔ Prüfen</button></div><div id="pFb"></div></div>
         <div class="schritt hidden" id="pK"><div class="t">② Kürze so weit wie möglich.</div><div class="row huge" id="pKette"></div>
           <div class="row" style="margin-top:10px"><span style="font-size:22px;font-weight:700">: kürzen mit</span>${slot()}<button class="btn main" id="pKu">Kürzen ➜</button><button class="btn tipp" id="pT">💡 Tipp</button></div><div id="pKFb"></div></div>`;
       setActive(box.querySelector('.slot'));
-      const kette = () => $('#pKette').innerHTML = `${p} % = ${fr(p, 100)}` + (z !== p ? ` = ${fr(z, n)}` : '');
+      const kette = () => $('#pKette').innerHTML = `${p} % = ${fr(p, 100)}` + schritte.map(st => ` ${opEq(':' + st[0])} ${fr(st[1], st[2])}`).join('');
       $('#pP').onclick = () => {
         const s = box.querySelector('.slot');
         if (mark(s, num(s) === p)) { $('#pP').disabled = true; fb($('#pFb'), 'good', '✓'); $('#pK').classList.remove('hidden'); kette(); setActive($('#pK .slot')); }
@@ -549,7 +558,7 @@ const S3 = {
       $('#pKu').onclick = () => {
         const s = $('#pK .slot'); const f = num(s);
         if (!(f > 1) || z % f || n % f) { mark(s, false); return fb($('#pKFb'), 'bad', f === 1 ? 'Mit 1 ändert sich nichts.' : `Das geht nicht ohne Rest. ${z} und ${n} müssen beide durch die Zahl teilbar sein.`); }
-        z /= f; n /= f; kette(); s.dataset.v = ''; s.textContent = ''; s.classList.remove('bad');
+        z /= f; n /= f; schritte.push([f, z, n]); kette(); s.dataset.v = ''; s.textContent = ''; s.classList.remove('bad');
         if (gcd(z, n) === 1) {
           s.classList.add('lock'); $('#pKu').disabled = true; setActive(null);
           fb($('#pKFb'), 'good', `✓ Fertig gekürzt: ${p} % = ${fr(z, n)}. ${txt} <button class="btn ok" id="pW" style="margin-left:8px">${i < P.length - 1 ? 'Nächstes Schild ➜' : 'Fertig ✓'}</button>`);
@@ -602,15 +611,15 @@ const S4 = {
 buildStation(S1, 1); s1Uebung();
 buildStation(S2, 2);
 buchUebung(S2, 3, [['Basis', 'Nr. 3 a)'], ['★', 'Nr. 3 c)'], ['★★', 'Nr. 3 d)']], [
-  ['Nr. 3 a)', [`${fr(1, 4)} = ${fr(25, 100)} = 25 %`, `${fr(7, 20)} = ${fr(35, 100)} = 35 %`, `${fr(1, 5)} = ${fr(20, 100)} = 20 %`, `${fr(3, 10)} = ${fr(30, 100)} = 30 %`, `${fr(7, 25)} = ${fr(28, 100)} = 28 %`, `${fr(11, 50)} = ${fr(22, 100)} = 22 %`]],
-  ['★ Nr. 3 c)', [`${fr(18, 300)} = ${fr(6, 100)} = 6 %`, `${fr(66, 600)} = ${fr(11, 100)} = 11 %`, `${fr(32, 400)} = ${fr(8, 100)} = 8 %`, `${fr(45, 900)} = ${fr(5, 100)} = 5 %`, `${fr(120, 1200)} = ${fr(10, 100)} = 10 %`]],
-  ['★★ Nr. 3 d)', [`${fr(33, 300)} = ${fr(11, 100)} = 11 %`, `${fr(88, 400)} = ${fr(22, 100)} = 22 %`, `${fr(84, 700)} = ${fr(12, 100)} = 12 %`, `${fr(15, 1500)} = ${fr(1, 100)} = 1 %`, `${fr(72, 800)} = ${fr(9, 100)} = 9 %`]]
+  ['Nr. 3 a)', [`${fr(1, 4)} ${opEq('·25')} ${fr(25, 100)} = 25 %`, `${fr(7, 20)} ${opEq('·5')} ${fr(35, 100)} = 35 %`, `${fr(1, 5)} ${opEq('·20')} ${fr(20, 100)} = 20 %`, `${fr(3, 10)} ${opEq('·10')} ${fr(30, 100)} = 30 %`, `${fr(7, 25)} ${opEq('·4')} ${fr(28, 100)} = 28 %`, `${fr(11, 50)} ${opEq('·2')} ${fr(22, 100)} = 22 %`]],
+  ['★ Nr. 3 c)', [`${fr(18, 300)} ${opEq(':3')} ${fr(6, 100)} = 6 %`, `${fr(66, 600)} ${opEq(':6')} ${fr(11, 100)} = 11 %`, `${fr(32, 400)} ${opEq(':4')} ${fr(8, 100)} = 8 %`, `${fr(45, 900)} ${opEq(':9')} ${fr(5, 100)} = 5 %`, `${fr(120, 1200)} ${opEq(':12')} ${fr(10, 100)} = 10 %`]],
+  ['★★ Nr. 3 d)', [`${fr(33, 300)} ${opEq(':3')} ${fr(11, 100)} = 11 %`, `${fr(88, 400)} ${opEq(':4')} ${fr(22, 100)} = 22 %`, `${fr(84, 700)} ${opEq(':7')} ${fr(12, 100)} = 12 %`, `${fr(15, 1500)} ${opEq(':15')} ${fr(1, 100)} = 1 %`, `${fr(72, 800)} ${opEq(':8')} ${fr(9, 100)} = 9 %`]]
 ]);
 buildStation(S3, 3);
 buchUebung(S3, 4, [['Basis', 'Nr. 4 a)'], ['★', 'Nr. 4 c)'], ['★★', 'Nr. 4 d)']], [
-  ['Nr. 4 a)', [`50 % = ${fr(50, 100)} = ${fr(1, 2)}`, `20 % = ${fr(20, 100)} = ${fr(1, 5)}`, `10 % = ${fr(10, 100)} = ${fr(1, 10)}`, `5 % = ${fr(5, 100)} = ${fr(1, 20)}`]],
-  ['★ Nr. 4 c)', [`16 % = ${fr(16, 100)} = ${fr(4, 25)}`, `18 % = ${fr(18, 100)} = ${fr(9, 50)}`, `26 % = ${fr(26, 100)} = ${fr(13, 50)}`, `8 % = ${fr(8, 100)} = ${fr(2, 25)}`]],
-  ['★★ Nr. 4 d)', [`90 % = ${fr(90, 100)} = ${fr(9, 10)}`, `42 % = ${fr(42, 100)} = ${fr(21, 50)}`, `35 % = ${fr(35, 100)} = ${fr(7, 20)}`, `56 % = ${fr(56, 100)} = ${fr(14, 25)}`]]
+  ['Nr. 4 a)', [`50 % = ${fr(50, 100)} ${opEq(':50')} ${fr(1, 2)}`, `20 % = ${fr(20, 100)} ${opEq(':20')} ${fr(1, 5)}`, `10 % = ${fr(10, 100)} ${opEq(':10')} ${fr(1, 10)}`, `5 % = ${fr(5, 100)} ${opEq(':5')} ${fr(1, 20)}`]],
+  ['★ Nr. 4 c)', [`16 % = ${fr(16, 100)} ${opEq(':4')} ${fr(4, 25)}`, `18 % = ${fr(18, 100)} ${opEq(':2')} ${fr(9, 50)}`, `26 % = ${fr(26, 100)} ${opEq(':2')} ${fr(13, 50)}`, `8 % = ${fr(8, 100)} ${opEq(':4')} ${fr(2, 25)}`]],
+  ['★★ Nr. 4 d)', [`90 % = ${fr(90, 100)} ${opEq(':10')} ${fr(9, 10)}`, `42 % = ${fr(42, 100)} ${opEq(':2')} ${fr(21, 50)}`, `35 % = ${fr(35, 100)} ${opEq(':5')} ${fr(7, 20)}`, `56 % = ${fr(56, 100)} ${opEq(':4')} ${fr(14, 25)}`]]
 ]);
 buildStation(S4, 4);
 buchUebung(S4, 6, [['Basis', 'Nr. 6 a)'], ['★', 'Nr. 6 b)'], ['★★', 'Nr. 5 c)']], [
