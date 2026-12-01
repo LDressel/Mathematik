@@ -95,6 +95,14 @@ main{max-width:980px;margin:0 auto;padding:16px}
 .loes{border:2px solid #dbe3ec;border-radius:14px;padding:10px 14px;margin:8px 0}
 .loes .items{display:flex;flex-wrap:wrap;gap:14px 30px;font-size:22px;margin-top:8px}
 .loes .items span{display:inline-flex;align-items:center;gap:4px}
+.loes .items i,.aufg i{font-style:normal;color:var(--muted);font-size:16px;font-weight:700;margin-right:4px}
+.schreibso{background:#fdebd0;border:2px solid #f0b46a;border-radius:14px;padding:10px 16px;margin:6px 0 14px}
+.schreibso .k{font-weight:800;color:#a85d00;font-size:18px}
+.schreibso .b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:24px;font-weight:700;margin-top:4px}
+.teil{border-top:2px solid #e6ecf2;padding:10px 0}
+.teil .lv{font-weight:800;background:var(--blueSoft);color:var(--blue);border-radius:10px;padding:4px 10px;min-width:64px;text-align:center}
+.aufg{display:flex;flex-wrap:wrap;gap:12px 34px;font-size:24px;margin-top:10px;align-items:center}
+.aufg span{display:inline-flex;align-items:center;gap:4px}
 /* Schritte-Spiel */
 .karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
 .karte{font:inherit;font-size:18px;font-weight:700;text-align:left;border:2px solid #c9d6e3;background:#fff;border-radius:14px;padding:12px 14px;min-height:60px;color:var(--ink)}
@@ -218,7 +226,7 @@ main{max-width:980px;margin:0 auto;padding:16px}
     <div class="merk" style="background:#fff">
       <p style="margin:0 0 10px"><b>1.</b> Laufzettel fertig machen: Alle Regeln und Beispiele stehen drauf, alle Smileys sind angekreuzt.<br>Dann am <b>Rahmen ausschneiden</b> und ins <b>Merkheft</b> kleben.</p>
       <p style="margin:0"><b>2.</b> Buch S. 24 <b>Nr. 3 b)</b> und <b>Nr. 5 a)</b> ins Heft. Schreib immer den Hunderterbruch dazwischen:<br>
-      <span style="display:inline-flex;align-items:center;gap:4px;margin-top:8px"><span class="fr"><span>3</span><span>4</span></span> = <span class="fr z"><span>75</span><span>100</span></span> = 75 % &nbsp;&nbsp;&nbsp; 0,30 = <span class="fr z"><span>30</span><span>100</span></span> = 30 %</span></p>
+      <span id="haBsp" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:700"></span></p>
     </div>
     <p class="muted">Du hängst bei einer Station? Schau dir dort nochmal das <b>Musterbeispiel</b> an.</p>
   </div>
@@ -295,7 +303,7 @@ const SCHRITTE = [
   ['🔍', 'In der App entdecken'],
   ['✍️', 'Regel in der App ergänzen und prüfen'],
   ['📝', 'Regel und Beispiel auf den Laufzettel schreiben'],
-  ['📖', 'Buchaufgabe im Heft rechnen'],
+  ['📖', 'Aufgaben aus der App im Merkheft rechnen'],
   ['👀', 'Lösung in der App aufdecken und vergleichen'],
   ['🟢', 'Fehler mit grünem Stift verbessern'],
   ['🙂', 'Smiley auf dem Laufzettel ankreuzen']
@@ -318,7 +326,7 @@ $('#karten').addEventListener('click', e => {
     }
   } else {
     b.classList.remove('wack'); void b.offsetWidth; b.classList.add('wack');
-    const tip = ['Was machst du ganz am Anfang einer Station?', 'Bevor du etwas aufschreibst, prüfst du die Regel in der App.', 'Erst Regel und Beispiel auf den Laufzettel – dann wird geübt.', 'Erst rechnen, dann Lösung anschauen!', 'Du rechnest im Heft. Was kommt danach?', 'Du hast verglichen. Was machst du mit Fehlern?', 'Was kommt ganz am Schluss?'][soPos];
+    const tip = ['Was machst du ganz am Anfang einer Station?', 'Bevor du etwas aufschreibst, prüfst du die Regel in der App.', 'Erst Regel und Beispiel auf den Laufzettel – dann wird geübt.', 'Erst rechnen, dann Lösung anschauen!', 'Du rechnest im Merkheft. Was kommt danach?', 'Du hast verglichen. Was machst du mit Fehlern?', 'Was kommt ganz am Schluss?'][soPos];
     fb($('#soFb'), 'bad', 'Noch nicht. ' + tip);
   }
 });
@@ -377,18 +385,26 @@ function buildStation(st, nr) {
   });
 }
 
-/* Buch-Übung mit Niveaus und Lösungen */
-function buchUebung(st, nr, teile, loes) {
+/* Übung aus der App: Schreibe-so-Beispiel, Aufgaben nach Niveau, Lösungen */
+function appUebung(st, beispiel, teile) {
   $(`#${st.id}Dbody`).innerHTML = `
-    <div class="auf">Buch S. 24 <b>Nr. ${nr}</b> ins Heft. Schreib <b>jeden Schritt</b> auf – so wie im Beispiel auf dem Laufzettel.</div>
-    <div class="niveau">${teile.map(t => `<span class="lv">${t[0]}</span><span>${t[1]}</span>`).join('')}</div>
+    <div class="auf">Rechne die Aufgaben im <b>Merkheft</b>. Schreib jede Aufgabe <b>genau so</b> wie im Beispiel – mit allen Zwischenschritten.</div>
+    <div class="schreibso"><div class="k">✏️ Schreibe so:</div><div class="b">${beispiel}</div></div>
+    ${teile.map((t, i) => `<div class="teil"><div class="row"><span class="lv">${t.lv}</span><b>${t.titel}</b></div>
+      <div class="aufg">${t.items.map((x, j) => `<span><i>${j + 1})</i> ${x}</span>`).join('')}</div></div>`).join('')}
     <p class="muted">Mach zuerst <b>Basis</b>. Bist du schnell fertig, machst du ★ und dann ★★.</p>
     <div class="row"><button class="btn main" data-act="gerechnet">Ich habe fertig gerechnet ✓</button></div>`;
   $(`#${st.id}Ebody`).innerHTML = `
-    <div class="auf">Deck nur die Lösungen auf, die du gerechnet hast. Vergleiche jede Aufgabe. Fehler verbesserst du im Heft mit <b>grünem Stift</b>.</div>
-    ${loes.map((l, i) => `<div class="loes"><div class="row" style="justify-content:space-between"><b>${l[0]}</b><button class="btn" data-act="aufdecken" data-t="${i}">👀 Lösung aufdecken</button></div><div class="items hidden" id="${st.id}L${i}">${l[1].map(x => `<span>${x}</span>`).join('')}</div></div>`).join('')}
+    <div class="auf">Deck nur die Lösungen auf, die du gerechnet hast. Vergleiche jede Aufgabe. Fehler verbesserst du im Merkheft mit <b>grünem Stift</b>.</div>
+    ${teile.map((t, i) => `<div class="loes"><div class="row" style="justify-content:space-between"><b>${t.lv} · ${t.titel}</b><button class="btn" data-act="aufdecken" data-t="${i}">👀 Lösung aufdecken</button></div><div class="items hidden" id="${st.id}L${i}">${t.loes.map((x, j) => `<span><i>${j + 1})</i> ${x}</span>`).join('')}</div></div>`).join('')}
     <div class="row" style="margin-top:12px"><button class="btn ok" data-act="verbessert">Alles verglichen und grün verbessert ✓</button></div>`;
 }
+/* Lösungsketten */
+const k1 = (n, w) => w ? `${w}${fr(n - w * 100, 100)} = ${fr(n, 100)} = ${n} %` : `${fr(n, 100)} = ${n} %`;
+const k2 = (z, n) => { const f = n < 100 ? 100 / n : n / 100; const Z = n < 100 ? z * f : z / f; return `${fr(z, n)} ${opEq((n < 100 ? '·' : ':') + f)} ${fr(Z, 100)} = ${Z} %`; };
+const k3 = p => { const g = gcd(p, 100); return `${p} % = ${fr(p, 100)} ${opEq(':' + g)} ${fr(p / g, 100 / g)}`; };
+const k4d = (d, h) => `${d} = ${fr(h, 100)} = ${h} %`;
+const k4p = h => `${h} % = ${fr(h, 100)} = ${dez(h)}`;
 const weiter = n => n <= 4 ? `<button class="btn ok" onclick="go('s${n}')">Weiter zu Station ${n} ➜</button>` : `<button class="btn ok" onclick="go('spiel')">★ Fertig? Zur Schnäppchen-Jagd ➜</button>`;
 
 /* ================= HUNDERTERFELD ================= */
@@ -441,41 +457,6 @@ const S1 = {
     show();
   }
 };
-/* Station 1 Üben: Prozent-Blitz (Buch Nr. 2) */
-function s1Uebung() {
-  const A = [['a', 19], ['a', 45], ['a', 61], ['a', 3], ['a', 114], ['a', 150, '1', 50], ['b', 75], ['b', 9], ['b', 28], ['b', 100], ['b', 250], ['b', 205, '2', 5]];
-  let i = 0, fehler = [], punkte = 0;
-  $('#s1Dbody').innerHTML = `<div class="auf">⚡ <b>Prozent-Blitz</b> – Buch S. 24 Nr. 2 auf dem iPad. Schreib den Bruch als Prozentsatz.</div><div id="s1G"></div>`;
-  $('#s1Ebody').innerHTML = `<div class="zuText" style="display:block">Erst den Prozent-Blitz fertig spielen.</div>`;
-  const zeig = a => a[2] ? `${a[2]}${fr(a[3], 100)}` : fr(a[1], 100);
-  const show = () => {
-    if (i >= A.length) {
-      $('#s1G').innerHTML = `<div class="fb good">⚡ Geschafft! ${punkte} von 12 beim ersten Versuch richtig.</div><button class="btn main" data-act="gerechnet" style="margin-top:10px">Weiter ➜</button>`;
-      $('#s1Ebody').innerHTML = fehler.length
-        ? `<div class="auf">Diese Aufgaben waren beim ersten Versuch falsch. Schreib sie <b>richtig</b> mit <b>grünem Stift</b> ins Heft:</div><div class="loes"><div class="items">${fehler.map(a => `<span>${zeig(a)} = ${a[1]} %</span>`).join('')}</div></div><button class="btn ok" data-act="verbessert">Ins Heft geschrieben ✓</button>`
-        : `<div class="fb good">🎉 Keine Fehler – nichts zu verbessern!</div><button class="btn ok" data-act="verbessert" style="margin-top:10px">Weiter ✓</button>`;
-      setStufe(S1, 4); return;
-    }
-    const a = A[i]; let erst = true;
-    $('#s1G').innerHTML = `<div class="row" style="justify-content:space-between"><span class="muted">${a[0]}) · Aufgabe ${i + 1} von 12</span><span class="muted">⭐ ${punkte}</span></div>
-      <div class="row huge" style="margin:14px 0">${zeig(a)} = ${slot()} %</div>
-      <div class="row"><button class="btn main" id="bP">✔ Prüfen</button>${a[2] ? '<button class="btn tipp" id="bT">💡 Tipp</button>' : ''}</div><div id="bFb"></div>`;
-    const s = $('#s1G .slot'); if (!$('#s1D').classList.contains('zu')) setActive(s);
-    if (a[2]) $('#bT').onclick = () => fb($('#bFb'), 'info', `1 Ganzes = ${fr(100, 100)} = 100 %. Also ${a[2]}${fr(a[3], 100)} = ${fr(a[1], 100)}.`);
-    $('#bP').onclick = () => {
-      if (mark(s, num(s) === a[1])) {
-        if (erst) punkte++; fb($('#bFb'), 'good', '✓ Richtig!'); $('#bP').disabled = true; setActive(null);
-        setTimeout(() => { i++; show(); }, 700);
-      } else {
-        if (erst) fehler.push(a); erst = false;
-        fb($('#bFb'), 'bad', `Leider falsch. Richtig ist <b>${a[1]} %</b>. Tipp es jetzt richtig ein.`);
-        s.dataset.v = ''; s.textContent = ''; setActive(s);
-      }
-    };
-  };
-  show();
-}
-
 /* ================= STATION 2 ================= */
 const S2 = {
   id: 's2', titel: 'Brüche in Prozent',
@@ -608,26 +589,30 @@ const S4 = {
 };
 
 /* ================= STATIONEN AUFBAUEN ================= */
-buildStation(S1, 1); s1Uebung();
+buildStation(S1, 1);
+appUebung(S1, `${fr(23, 100)} = 23 % &nbsp;&nbsp;&nbsp;&nbsp; 1${fr(40, 100)} = ${fr(140, 100)} = 140 %`, [
+  { lv: 'Basis', titel: 'Schreib als Prozentsatz.', items: [17, 52, 8, 99, 40, 3].map(n => fr(n, 100)), loes: [17, 52, 8, 99, 40, 3].map(n => k1(n)) },
+  { lv: '★', titel: 'Schreib als Prozentsatz.', items: [fr(125, 100), fr(160, 100), fr(100, 100), '1' + fr(5, 100), '2' + fr(30, 100)], loes: [k1(125), k1(160), k1(100), k1(105, 1), k1(230, 2)] },
+  { lv: '★★', titel: 'Finde den Fehler und verbessere.', items: [`${fr(9, 100)} = 90 %`, `1${fr(2, 100)} = 12 %`, `${fr(100, 100)} = 1 %`], loes: [`${fr(9, 100)} = 9 %`, `1${fr(2, 100)} = ${fr(102, 100)} = 102 %`, `${fr(100, 100)} = 100 %`] }
+]);
 buildStation(S2, 2);
-buchUebung(S2, 3, [['Basis', 'Nr. 3 a)'], ['★', 'Nr. 3 c)'], ['★★', 'Nr. 3 d)']], [
-  ['Nr. 3 a)', [`${fr(1, 4)} ${opEq('·25')} ${fr(25, 100)} = 25 %`, `${fr(7, 20)} ${opEq('·5')} ${fr(35, 100)} = 35 %`, `${fr(1, 5)} ${opEq('·20')} ${fr(20, 100)} = 20 %`, `${fr(3, 10)} ${opEq('·10')} ${fr(30, 100)} = 30 %`, `${fr(7, 25)} ${opEq('·4')} ${fr(28, 100)} = 28 %`, `${fr(11, 50)} ${opEq('·2')} ${fr(22, 100)} = 22 %`]],
-  ['★ Nr. 3 c)', [`${fr(18, 300)} ${opEq(':3')} ${fr(6, 100)} = 6 %`, `${fr(66, 600)} ${opEq(':6')} ${fr(11, 100)} = 11 %`, `${fr(32, 400)} ${opEq(':4')} ${fr(8, 100)} = 8 %`, `${fr(45, 900)} ${opEq(':9')} ${fr(5, 100)} = 5 %`, `${fr(120, 1200)} ${opEq(':12')} ${fr(10, 100)} = 10 %`]],
-  ['★★ Nr. 3 d)', [`${fr(33, 300)} ${opEq(':3')} ${fr(11, 100)} = 11 %`, `${fr(88, 400)} ${opEq(':4')} ${fr(22, 100)} = 22 %`, `${fr(84, 700)} ${opEq(':7')} ${fr(12, 100)} = 12 %`, `${fr(15, 1500)} ${opEq(':15')} ${fr(1, 100)} = 1 %`, `${fr(72, 800)} ${opEq(':8')} ${fr(9, 100)} = 9 %`]]
+appUebung(S2, `${k2(3, 4)} &nbsp;&nbsp;&nbsp;&nbsp; ${k2(27, 300)}`, [
+  { lv: 'Basis', titel: 'Erweitere auf 100. Schreib als Prozentsatz.', items: [[1, 2], [2, 5], [9, 20], [3, 25], [7, 50], [9, 10]].map(a => fr(...a)), loes: [[1, 2], [2, 5], [9, 20], [3, 25], [7, 50], [9, 10]].map(a => k2(...a)) },
+  { lv: '★', titel: 'Kürze auf 100. Schreib als Prozentsatz.', items: [[27, 300], [48, 400], [70, 700], [150, 500], [64, 200]].map(a => fr(...a)), loes: [[27, 300], [48, 400], [70, 700], [150, 500], [64, 200]].map(a => k2(...a)) },
+  { lv: '★★', titel: 'Schreib als Prozentsatz.', items: [fr(6, 5), fr(33, 20), fr(360, 400), '1' + fr(1, 4)], loes: [k2(6, 5), k2(33, 20), k2(360, 400), `1${fr(1, 4)} = ${k2(5, 4)}`] }
 ]);
 buildStation(S3, 3);
-buchUebung(S3, 4, [['Basis', 'Nr. 4 a)'], ['★', 'Nr. 4 c)'], ['★★', 'Nr. 4 d)']], [
-  ['Nr. 4 a)', [`50 % = ${fr(50, 100)} ${opEq(':50')} ${fr(1, 2)}`, `20 % = ${fr(20, 100)} ${opEq(':20')} ${fr(1, 5)}`, `10 % = ${fr(10, 100)} ${opEq(':10')} ${fr(1, 10)}`, `5 % = ${fr(5, 100)} ${opEq(':5')} ${fr(1, 20)}`]],
-  ['★ Nr. 4 c)', [`16 % = ${fr(16, 100)} ${opEq(':4')} ${fr(4, 25)}`, `18 % = ${fr(18, 100)} ${opEq(':2')} ${fr(9, 50)}`, `26 % = ${fr(26, 100)} ${opEq(':2')} ${fr(13, 50)}`, `8 % = ${fr(8, 100)} ${opEq(':4')} ${fr(2, 25)}`]],
-  ['★★ Nr. 4 d)', [`90 % = ${fr(90, 100)} ${opEq(':10')} ${fr(9, 10)}`, `42 % = ${fr(42, 100)} ${opEq(':2')} ${fr(21, 50)}`, `35 % = ${fr(35, 100)} ${opEq(':5')} ${fr(7, 20)}`, `56 % = ${fr(56, 100)} ${opEq(':4')} ${fr(14, 25)}`]]
+appUebung(S3, k3(60), [
+  { lv: 'Basis', titel: 'Schreib als Bruch und kürze so weit wie möglich.', items: [50, 25, 20, 10, 75].map(p => p + ' %'), loes: [50, 25, 20, 10, 75].map(k3) },
+  { lv: '★', titel: 'Schreib als Bruch und kürze so weit wie möglich.', items: [30, 15, 4, 64, 85].map(p => p + ' %'), loes: [30, 15, 4, 64, 85].map(k3) },
+  { lv: '★★', titel: 'Schreib als Bruch und kürze so weit wie möglich.', items: [120, 2, 45, 96].map(p => p + ' %'), loes: [120, 2, 45, 96].map(k3) }
 ]);
 buildStation(S4, 4);
-buchUebung(S4, 6, [['Basis', 'Nr. 6 a)'], ['★', 'Nr. 6 b)'], ['★★', 'Nr. 5 c)']], [
-  ['Nr. 6 a)', [`44 % = ${fr(44, 100)} = 0,44`, `25 % = ${fr(25, 100)} = 0,25`, `91 % = ${fr(91, 100)} = 0,91`, `110 % = ${fr(110, 100)} = 1,10`]],
-  ['★ Nr. 6 b)', [`17 % = ${fr(17, 100)} = 0,17`, `10 % = ${fr(10, 100)} = 0,10`, `100 % = ${fr(100, 100)} = 1,00`, `183 % = ${fr(183, 100)} = 1,83`]],
-  ['★★ Nr. 5 c)', [`1,75 = ${fr(175, 100)} = 175 %`, `1,02 = ${fr(102, 100)} = 102 %`, `1,11 = ${fr(111, 100)} = 111 %`, `3,00 = ${fr(300, 100)} = 300 %`, `1,20 = ${fr(120, 100)} = 120 %`]]
+appUebung(S4, `${k4d('0,45', 45)} &nbsp;&nbsp;&nbsp;&nbsp; ${k4p(9)}`, [
+  { lv: 'Basis', titel: 'Schreib als Prozentsatz.', items: ['0,35', '0,08', '0,71', '0,50', '0,02'], loes: [['0,35', 35], ['0,08', 8], ['0,71', 71], ['0,50', 50], ['0,02', 2]].map(a => k4d(...a)) },
+  { lv: '★', titel: 'Schreib als Dezimalbruch.', items: [64, 5, 30, 99, 1].map(h => h + ' %'), loes: [64, 5, 30, 99, 1].map(k4p) },
+  { lv: '★★', titel: 'Wandle um: Dezimalbruch → %, % → Dezimalbruch.', items: ['1,25', '2,04', '0,6', '150 %', '300 %'], loes: [k4d('1,25', 125), k4d('2,04', 204), `0,6 = 0,60 = ${fr(60, 100)} = 60 %`, k4p(150), k4p(300)] }
 ]);
-$('#s4Dbody .auf').innerHTML = 'Buch S. 24 <b>Nr. 6</b> ins Heft. Schreib immer den <b>Hunderterbruch</b> dazwischen: 32 % = <span class="fr z"><span>32</span><span>100</span></span> = 0,32';
 
 /* ================= SPIEL: SCHNÄPPCHEN-JAGD ================= */
 const PW = [2, 4, 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 100, 120, 150];
@@ -704,6 +689,7 @@ $('#xNext').onclick = () => {
   fertig.exit = true; leiste();
 };
 
+$('#haBsp').innerHTML = `${k2(3, 4)} &nbsp;&nbsp;&nbsp; ${k4d('0,30', 30)}`;
 go('start');
 </script>
 </body>
