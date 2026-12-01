@@ -182,7 +182,7 @@ main{max-width:980px;margin:0 auto;padding:16px}
       <li><b>🔍 Entdecken:</b> Du löst die Aufgaben in der App.</li>
       <li><b>✍️ Regel:</b> Du ergänzt die Regel in der App und tippst auf <b>Prüfen</b>.</li>
       <li><b>📝 Laufzettel:</b> Du schreibst die Regel ab und rechnest das Beispiel. Dann vergleichst du mit der App.</li>
-      <li><b>📖 Üben:</b> Du rechnest die Aufgaben aus der App im <b>Merkheft</b> – so wie bei „Schreibe so“.</li>
+      <li><b>📖 Üben:</b> Du rechnest die Aufgaben aus der App im <b>Übungsheft</b> – so wie bei „Schreibe so“.</li>
       <li><b>👀 Lösung:</b> Erst wenn du fertig bist, deckst du die Lösung auf und vergleichst.</li>
       <li><b>🟢 Verbessern:</b> Fehler verbesserst du mit grünem Stift.</li>
       <li><b>🙂 Smiley:</b> Du kreuzt auf dem Laufzettel an, wie gut du es kannst.</li>
@@ -310,7 +310,7 @@ const SCHRITTE = [
   ['🔍', 'In der App entdecken'],
   ['✍️', 'Regel in der App ergänzen und prüfen'],
   ['📝', 'Regel und Beispiel auf den Laufzettel schreiben'],
-  ['📖', 'Aufgaben aus der App im Merkheft rechnen'],
+  ['📖', 'Aufgaben aus der App im Übungsheft rechnen'],
   ['👀', 'Lösung in der App aufdecken und vergleichen'],
   ['🟢', 'Fehler mit grünem Stift verbessern'],
   ['🙂', 'Smiley auf dem Laufzettel ankreuzen']
@@ -333,7 +333,7 @@ $('#karten').addEventListener('click', e => {
     }
   } else {
     b.classList.remove('wack'); void b.offsetWidth; b.classList.add('wack');
-    const tip = ['Was machst du ganz am Anfang einer Station?', 'Bevor du etwas aufschreibst, prüfst du die Regel in der App.', 'Erst Regel und Beispiel auf den Laufzettel – dann wird geübt.', 'Erst rechnen, dann Lösung anschauen!', 'Du rechnest im Merkheft. Was kommt danach?', 'Du hast verglichen. Was machst du mit Fehlern?', 'Was kommt ganz am Schluss?'][soPos];
+    const tip = ['Was machst du ganz am Anfang einer Station?', 'Bevor du etwas aufschreibst, prüfst du die Regel in der App.', 'Erst Regel und Beispiel auf den Laufzettel – dann wird geübt.', 'Erst rechnen, dann Lösung anschauen!', 'Du rechnest im Übungsheft. Was kommt danach?', 'Du hast verglichen. Was machst du mit Fehlern?', 'Was kommt ganz am Schluss?'][soPos];
     fb($('#soFb'), 'bad', 'Noch nicht. ' + tip);
   }
 });
@@ -395,14 +395,14 @@ function buildStation(st, nr) {
 /* Übung aus der App: Schreibe-so-Beispiel, Aufgaben nach Niveau, Lösungen */
 function appUebung(st, beispiel, teile) {
   $(`#${st.id}Dbody`).innerHTML = `
-    <div class="auf">Rechne die Aufgaben im <b>Merkheft</b>. Schreib jede Aufgabe <b>genau so</b> wie im Beispiel – mit allen Zwischenschritten.</div>
+    <div class="auf">Rechne die Aufgaben im <b>Übungsheft</b>. Schreib jede Aufgabe <b>genau so</b> wie im Beispiel – mit allen Zwischenschritten.</div>
     <div class="schreibso"><div class="k">✏️ Schreibe so:</div><div class="b">${beispiel}</div></div>
     ${teile.map((t, i) => `<div class="teil"><div class="row"><span class="lv">${t.lv}</span><b>${t.titel}</b></div>
       <div class="aufg">${t.items.map((x, j) => `<span><i>${j + 1})</i> ${x}</span>`).join('')}</div></div>`).join('')}
     <p class="muted">Mach zuerst <b>Basis</b>. Bist du schnell fertig, machst du ★ und dann ★★.</p>
     <div class="row"><button class="btn main" data-act="gerechnet">Ich habe fertig gerechnet ✓</button></div>`;
   $(`#${st.id}Ebody`).innerHTML = `
-    <div class="auf">Deck nur die Lösungen auf, die du gerechnet hast. Vergleiche jede Aufgabe. Fehler verbesserst du im Merkheft mit <b>grünem Stift</b>.</div>
+    <div class="auf">Deck nur die Lösungen auf, die du gerechnet hast. Vergleiche jede Aufgabe. Fehler verbesserst du im Übungsheft mit <b>grünem Stift</b>.</div>
     ${teile.map((t, i) => `<div class="loes"><div class="row" style="justify-content:space-between"><b>${t.lv} · ${t.titel}</b><button class="btn" data-act="aufdecken" data-t="${i}">👀 Lösung aufdecken</button></div><div class="items hidden" id="${st.id}L${i}">${t.loes.map((x, j) => `<span><i>${j + 1})</i> ${x}</span>`).join('')}</div></div>`).join('')}
     <div class="row" style="margin-top:12px"><button class="btn ok" data-act="verbessert">Alles verglichen und grün verbessert ✓</button></div>`;
 }
