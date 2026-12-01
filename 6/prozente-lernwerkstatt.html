@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Prozente – Lernwerkstatt – Mathe 6</title>
+<style>
+:root{
+  --bg:#f4f7fb; --card:#fff; --ink:#1d2733; --muted:#5d6b7a;
+  --blue:#1f5f99; --blueSoft:#e6eef7; --green:#3f8f3a; --greenSoft:#e5f4e1;
+  --red:#c0392b; --redSoft:#fbe9e7; --yellow:#fff3b0; --yellowLine:#e8b400;
+  --lila:#7a4fb5; --lilaSoft:#f3edfb; --orange:#e08a1e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;touch-action:manipulation}
+body{font-size:19px;line-height:1.35;padding-bottom:120px}
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header .top{display:flex;align-items:center;gap:10px}
+header h1{font-size:22px;margin:0;font-weight:800}
+.leiste{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.leiste button{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#dbe7f3;min-height:48px;padding:3px}
+.leiste button.on{color:var(--blue);background:#fff;border-color:#fff}
+.leiste button.done{border-color:#9be19a}
+.leiste button.zu{opacity:.55}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:20px;margin:0 0 10px;color:var(--blue)}
+.auf{font-size:19px;font-weight:600;margin:0 0 12px;background:var(--blueSoft);border-radius:12px;padding:8px 12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:16px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;min-height:52px;min-width:52px;background:var(--blueSoft);color:var(--blue);cursor:pointer}
+.btn.main{background:var(--blue);color:#fff}
+.btn.ok{background:var(--green);color:#fff}
+.btn.tipp{background:var(--yellow);color:#6b5200;border:2px solid var(--yellowLine)}
+.btn.sel{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.4}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.05;font-weight:700}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 3px 3px}
+.fr>span:last-child{padding:3px 3px 0}
+.fr.z{align-items:flex-end}
+.fr.z>span{text-align:right;width:100%}
+.mix{font-weight:700;margin-right:-2px}
+.big{font-size:30px}
+.huge .btn,.big .btn{font-size:19px}
+.huge{font-size:38px}
+.slot{display:inline-flex;align-items:center;justify-content:flex-end;min-width:70px;height:52px;border:3px solid #9fb3c8;border-radius:12px;background:#fff;font-size:28px;font-weight:800;color:var(--ink);cursor:pointer;margin:2px 0;padding:0 8px}
+.slot.active{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,95,153,.2)}
+.slot.good{border-color:var(--green);background:var(--greenSoft)}
+.slot.bad{border-color:var(--red);background:var(--redSoft)}
+.slot.lock{pointer-events:none}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}
+.fb.good{background:var(--greenSoft);color:#245d20}
+.fb.bad{background:var(--redSoft);color:#8e2a20}
+.fb.info{background:var(--blueSoft);color:var(--blue)}
+.hint{background:#fffaf0;border:2px solid var(--yellowLine);border-radius:14px;padding:10px 14px;margin-top:12px}
+.hidden{display:none!important}
+/* Ablauf-Leiste in jeder Station */
+.ablauf{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 2px}
+.ablauf div{background:#f1f4f8;border:2px solid #dbe3ec;border-radius:10px;text-align:center;font-size:13px;font-weight:700;color:#7a8a9a;padding:5px 2px;line-height:1.2}
+.ablauf div .i{display:block;font-size:22px}
+.ablauf div.on{background:#fff;border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 3px rgba(31,95,153,.15)}
+.ablauf div.ok{background:var(--greenSoft);border-color:#9fd39b;color:#245d20}
+/* gesperrte Karten */
+.card.zu{opacity:.55;background:#eef2f6;box-shadow:none}
+.card.zu .inner{display:none}
+.card .zuText{display:none;color:var(--muted);font-size:16px}
+.card.zu .zuText{display:block}
+/* Hunderterfeld */
+.feld{display:grid;grid-template-columns:repeat(10,26px);grid-auto-rows:26px;gap:2px;background:#33465a;padding:2px;border-radius:4px;width:max-content}
+.feld i{background:#fff;display:block}
+.feld i.f{background:#4a90d9}
+.feld i.f2{background:#f0a040}
+.feld.mini{grid-template-columns:repeat(10,11px);grid-auto-rows:11px;gap:1px;padding:1px}
+.feld.tap i{cursor:pointer}
+/* Shops */
+.duell{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-bottom:10px}
+.shop{border:3px solid #33465a;border-radius:16px;padding:12px;text-align:center;background:#fff}
+.shop .n{font-size:16px;font-weight:700;color:var(--muted)}
+.shop .tag{display:inline-block;margin-top:6px;background:#1d2733;color:#ffd84d;border-radius:10px;padding:6px 14px;font-size:30px;font-weight:900}
+.shop .tag .fr{color:#ffd84d}
+.vs{font-size:26px;font-weight:900;color:var(--red)}
+.schritt{border-left:5px solid #dbe3ec;padding:6px 0 6px 12px;margin:10px 0}
+.schritt.akt{border-left-color:var(--blue)}
+.schritt .t{font-weight:700;margin-bottom:8px}
+/* Regel */
+.regel{font-size:21px;line-height:2.5}
+.regel select{font:inherit;font-size:19px;font-weight:800;border:2px solid var(--lila);background:var(--lilaSoft);color:var(--lila);border-radius:10px;padding:4px 8px;vertical-align:middle;line-height:1.2}
+.regel select.good{border-color:var(--green);background:var(--greenSoft);color:#245d20}
+.regel select.bad{border-color:var(--red);background:var(--redSoft);color:#8e2a20}
+.merk{background:#eaf6e8;border:3px solid var(--green);border-radius:14px;padding:12px 16px;font-size:21px;font-weight:600}
+/* Buch */
+.niveau{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:20px;margin:8px 0}
+.niveau .lv{font-weight:800;background:var(--blueSoft);color:var(--blue);border-radius:10px;padding:4px 10px;text-align:center}
+.loes{border:2px solid #dbe3ec;border-radius:14px;padding:10px 14px;margin:8px 0}
+.loes .items{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:22px;margin-top:8px}
+/* Schritte-Spiel */
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.karte{font:inherit;font-size:18px;font-weight:700;text-align:left;border:2px solid #c9d6e3;background:#fff;border-radius:14px;padding:12px 14px;min-height:60px;color:var(--ink)}
+.karte.wack{animation:wack .35s;border-color:var(--red);background:var(--redSoft)}
+@keyframes wack{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ordnung{display:grid;gap:6px;margin-top:10px}
+.ordnung div{background:var(--greenSoft);border:2px solid #9fd39b;border-radius:12px;padding:8px 12px;font-weight:700;display:flex;gap:10px;align-items:center}
+.ordnung b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
+.platz{border:2px dashed #c9d6e3!important;background:#fafbfc!important;color:#aab6c3}
+/* Keypad */
+#pad{position:fixed;left:0;right:0;bottom:0;background:#dfe6ee;padding:8px;display:none;z-index:20;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+#pad.show{display:block}
+#pad .k{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(13,1fr);gap:6px}
+#pad button{font:inherit;font-size:26px;font-weight:800;height:60px;border-radius:12px;border:0;background:#fff;color:var(--ink);box-shadow:0 2px 0 #b8c6d4}
+#pad button.del{background:var(--redSoft);color:var(--red)}
+#pad button.nx{background:var(--blue);color:#fff;font-size:20px}
+#pad button.zu{background:#eef2f6;color:#5d6b7a;font-size:18px}
+/* Spiel */
+.optionen{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.optionen button{font:inherit;font-size:30px;font-weight:800;min-height:90px;border-radius:16px;border:3px solid #c9d6e3;background:#fff;color:var(--ink)}
+.optionen button.good{border-color:var(--green);background:var(--greenSoft)}
+.optionen button.bad{border-color:var(--red);background:var(--redSoft)}
+.ziel{font-size:46px;font-weight:900;text-align:center;margin:8px 0}
+.bar{height:14px;background:#e3e9f0;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--orange);transition:width .3s linear}
+.vorne{text-align:center;padding:26px 10px}
+.vorne .e{font-size:70px}
+.stern{color:#c47d00}
+@media (max-width:820px){.leiste{grid-template-columns:repeat(5,1fr)}.ablauf div{font-size:11px}.duell{grid-template-columns:1fr}.vs{text-align:center}#pad .k{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top"><h1>% Prozente · Lernwerkstatt</h1><span style="color:#cfe2f5;margin-left:auto;font-size:14px">Mathe 6 · Brüche · Std. 14/15</span></div>
+  <nav class="leiste" id="leiste"></nav>
+</header>
+
+<main>
+
+<!-- ===== START / EINSTIEG ===== -->
+<section id="start">
+  <div class="card">
+    <p style="font-size:20px;margin-top:0">🎯 Ich kann <b>Brüche, Dezimalbrüche und Prozentsätze</b> ineinander umwandeln.</p>
+    <h2 style="color:var(--red);font-size:24px">🛍️ Black Friday: Wo sparst du am meisten?</h2>
+    <p style="margin-top:0">Die Kopfhörer kosten überall <b>80 €</b>. Drei Shops – drei Angebote:</p>
+    <div class="row" style="gap:14px;align-items:stretch">
+      <div class="shop" style="flex:1"><div class="n">🏬 Shop A</div><div class="tag">−25 %</div></div>
+      <div class="shop" style="flex:1"><div class="n">🏪 Shop B</div><div class="tag">Spare <span class="fr"><span>1</span><span>4</span></span>!</div></div>
+      <div class="shop" style="flex:1"><div class="n">🛒 Shop C</div><div class="tag"><span class="fr z"><span>3</span><span>10</span></span> Rabatt</div></div>
+    </div>
+    <p style="font-size:20px;margin-bottom:6px"><b>Vermute:</b> Wo würdest du kaufen?</p>
+    <div class="row" id="vote">
+      <button class="btn" data-v="A">Shop A</button><button class="btn" data-v="B">Shop B</button><button class="btn" data-v="C">Shop C</button><button class="btn" data-v="g">Alle gleich</button>
+    </div>
+    <div id="voteFb"></div>
+  </div>
+  <div class="card vorne"><div class="e">👀</div><p style="font-size:22px;margin:0">Schau nach vorne – wir lösen das am Ende der Stunde auf.</p><p class="muted">Dann tippe oben auf <b>🧭 So geht's</b>.</p></div>
+</section>
+
+<!-- ===== SO GEHT'S ===== -->
+<section id="so" class="hidden">
+  <div class="card">
+    <h2>🧭 So arbeitest du in der Lernwerkstatt</h2>
+    <div class="auf">Du arbeitest allein oder zu zweit. Du machst die Stationen <b>1 → 2 → 3 → 4</b> der Reihe nach.<br>Jede Station läuft <b>immer gleich</b> ab.</div>
+    <p style="margin:6px 0"><b>Bring die 7 Schritte in die richtige Reihenfolge.</b> Tippe den <b>ersten</b> Schritt zuerst an.</p>
+    <div class="ordnung" id="ordnung"></div>
+    <div class="karten" id="karten"></div>
+    <div id="soFb"></div>
+  </div>
+</section>
+
+<!-- ===== STATIONEN (werden per JS befüllt) ===== -->
+<section id="s1" class="hidden"></section>
+<section id="s2" class="hidden"></section>
+<section id="s3" class="hidden"></section>
+<section id="s4" class="hidden"></section>
+
+<!-- ===== SPIEL ===== -->
+<section id="spiel" class="hidden">
+  <div class="card" id="gStart">
+    <h2 class="stern">★ Schnäppchen-Jagd</h2>
+    <div class="auf">Nur wenn du <b>Station 1 bis 4</b> fertig hast.</div>
+    <p>Oben steht ein Wert. Tippe den Wert, der <b>genau gleich groß</b> ist. Du hast <b>90 Sekunden</b>. Jede richtige Antwort gibt Punkte – mehrere richtige hintereinander geben Bonus!</p>
+    <div class="row"><button class="btn main" id="gGo">Los geht's ➜</button><span class="muted" id="gBest"></span></div>
+  </div>
+  <div class="card hidden" id="gPlay">
+    <div class="row" style="justify-content:space-between;font-weight:800"><span>⭐ <span id="gPkt">0</span> Punkte</span><span id="gSerie" class="muted"></span><span>⏱️ <span id="gZeit">90</span> s</span></div>
+    <div class="bar" style="margin-top:6px"><i id="gBar" style="width:100%"></i></div>
+    <div class="muted" style="text-align:center;margin-top:12px" id="gFrage">Welcher Wert ist gleich groß?</div>
+    <div class="ziel" id="gZiel"></div>
+    <div class="optionen" id="gOpt"></div>
+  </div>
+  <div class="card hidden vorne" id="gEnd"></div>
+</section>
+
+<!-- ===== EXIT ===== -->
+<section id="exit" class="hidden">
+  <div class="card" id="xStart">
+    <h2>🏁 Exit-Ticket</h2>
+    <div class="auf">4 Aufgaben. Allein, ohne Tipps. Jede Aufgabe nur <b>einmal</b>. Dein Ergebnis siehst nur du.</div>
+    <button class="btn main" id="xGo">Start ➜</button>
+  </div>
+  <div class="card hidden" id="xTask">
+    <div class="muted" id="xNr"></div>
+    <div id="xPrompt" style="font-weight:700;font-size:20px;margin:8px 0 12px"></div>
+    <div id="xAns" class="row huge"></div>
+    <div class="row" style="margin-top:14px"><button class="btn main" id="xNext">Antwort abgeben ➜</button></div>
+  </div>
+  <div class="card hidden" id="xEnd"></div>
+</section>
+
+<!-- ===== HA ===== -->
+<section id="ha" class="hidden">
+  <div class="card">
+    <h2>🏠 Hausaufgabe</h2>
+    <div class="merk" style="background:#fff">
+      <p style="margin:0 0 10px"><b>1.</b> Laufzettel fertig machen: Alle Regeln und Beispiele stehen drauf, alle Smileys sind angekreuzt.<br>Dann am <b>Rahmen ausschneiden</b> und ins <b>Merkheft</b> kleben.</p>
+      <p style="margin:0"><b>2.</b> Buch S. 24 <b>Nr. 3 b)</b> und <b>Nr. 5 a)</b> ins Heft. Schreib immer den Hunderterbruch dazwischen:<br>
+      <span style="display:inline-flex;align-items:center;gap:4px;margin-top:8px"><span class="fr"><span>3</span><span>4</span></span> = <span class="fr z"><span>75</span><span>100</span></span> = 75 % &nbsp;&nbsp;&nbsp; 0,30 = <span class="fr z"><span>30</span><span>100</span></span> = 30 %</span></p>
+    </div>
+    <p class="muted">Du hängst bei einer Station? Schau dir dort nochmal das <b>Musterbeispiel</b> an.</p>
+  </div>
+</section>
+
+</main>
+
+<div id="pad"><div class="k" id="padK"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const isZ = d => [10,100,1000].includes(+d);
+const fr = (n, d) => `<span class="fr${isZ(d) ? ' z' : ''}"><span>${n}</span><span>${d}</span></span>`;
+const dez = h => (h / 100).toFixed(2).replace('.', ',');
+let sid = 0;
+const slot = () => `<span class="slot" data-s="${sid++}"></span>`;
+const num = s => { const v = (s.dataset.v || '').replace(',', '.'); return v === '' || v === '.' ? NaN : parseFloat(v); };
+function mark(s, ok) { s.classList.remove('good', 'bad', 'active'); s.classList.add(ok ? 'good' : 'bad'); if (ok) s.classList.add('lock'); return ok; }
+function fb(el, cls, html) { el.innerHTML = html ? `<div class="fb ${cls}">${html}</div>` : ''; }
+
+/* ================= KEYPAD ================= */
+let active = null;
+$('#padK').innerHTML = ['1','2','3','4','5','6','7','8','9','0',','].map(k => `<button data-k="${k}">${k}</button>`).join('') + '<button class="del" data-k="del">⌫</button><button class="nx" data-k="nx">➜</button>';
+function setActive(s) { if (active) active.classList.remove('active'); active = s; if (!s) { $('#pad').classList.remove('show'); return; } s.classList.add('active'); s.classList.remove('bad'); $('#pad').classList.add('show'); }
+document.addEventListener('click', e => {
+  const s = e.target.closest('.slot');
+  if (s && !s.classList.contains('lock')) setActive(s);
+});
+$('#padK').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !active) return;
+  const k = b.dataset.k; let v = active.dataset.v || '';
+  if (k === 'del') v = v.slice(0, -1);
+  else if (k === 'nx') { const card = active.closest('.card'); const all = [...card.querySelectorAll('.slot:not(.lock)')]; const i = all.indexOf(active); setActive(all[i + 1] || all[0] || null); return; }
+  else if (k === ',' && v.includes(',')) return;
+  else if (v.length < 6) v += k;
+  active.dataset.v = v; active.textContent = v; active.classList.remove('bad');
+});
+
+/* ================= NAVIGATION ================= */
+const TABS = [
+  { id: 'start', t: '🛍️ Start' }, { id: 'so', t: '🧭 So geht\'s' },
+  { id: 's1', t: '1 · Hunderter' }, { id: 's2', t: '2 · Bruch → %' }, { id: 's3', t: '3 · % → Bruch' }, { id: 's4', t: '4 · Dezimal' },
+  { id: 'spiel', t: '★ Spiel' }, { id: 'exit', t: '🏁 Exit' }, { id: 'ha', t: '🏠 HA' }
+];
+let cur = 'start', soFertig = false; const fertig = {};
+function leiste() {
+  $('#leiste').innerHTML = TABS.map(t => {
+    const zu = !soFertig && /^s\d$/.test(t.id);
+    return `<button data-go="${t.id}" class="${t.id === cur ? 'on' : ''} ${fertig[t.id] ? 'done' : ''} ${zu ? 'zu' : ''}">${zu ? '🔒 ' : ''}${fertig[t.id] ? '✓ ' : ''}${t.t}</button>`;
+  }).join('');
+}
+function go(id) {
+  if (/^s\d$/.test(id) && !soFertig) { id = 'so'; }
+  cur = id; $$('main>section').forEach(s => s.classList.toggle('hidden', s.id !== id)); setActive(null); leiste(); window.scrollTo(0, 0);
+}
+$('#leiste').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.go); });
+
+/* ================= EINSTIEG ================= */
+$('#vote').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#vote .btn').forEach(x => x.classList.toggle('sel', x === b));
+  fb($('#voteFb'), 'info', 'Merk dir deine Vermutung! Am Ende der Stunde rechnest du selbst nach.');
+});
+
+/* ================= SO GEHT'S: SCHRITTE ORDNEN ================= */
+const SCHRITTE = [
+  ['🔍', 'In der App entdecken'],
+  ['✍️', 'Regel in der App ergänzen und prüfen'],
+  ['📝', 'Regel und Beispiel auf den Laufzettel schreiben'],
+  ['📖', 'Buchaufgabe im Heft rechnen'],
+  ['👀', 'Lösung in der App aufdecken und vergleichen'],
+  ['🟢', 'Fehler mit grünem Stift verbessern'],
+  ['🙂', 'Smiley auf dem Laufzettel ankreuzen']
+];
+let soPos = 0;
+function soRender() {
+  $('#ordnung').innerHTML = SCHRITTE.map((s, i) => i < soPos ? `<div><b>${i + 1}</b>${s[0]} ${s[1]}</div>` : `<div class="platz"><b style="background:#c9d6e3">${i + 1}</b>…</div>`).join('');
+}
+function soStart() {
+  soPos = 0; soRender();
+  $('#karten').innerHTML = shuffle(SCHRITTE.map((s, i) => ({ s, i }))).map(o => `<button class="karte" data-i="${o.i}">${o.s[0]} ${o.s[1]}</button>`).join('');
+}
+$('#karten').addEventListener('click', e => {
+  const b = e.target.closest('.karte'); if (!b) return;
+  if (+b.dataset.i === soPos) {
+    b.remove(); soPos++; soRender(); fb($('#soFb'), '', '');
+    if (soPos === SCHRITTE.length) {
+      soFertig = true; fertig.so = true; leiste();
+      fb($('#soFb'), 'good', '🎉 Richtig! Genau so läuft jede Station. Wichtig: Die Lösung deckst du erst auf, <b>wenn du fertig gerechnet hast</b>.<br><button class="btn ok" style="margin-top:10px" onclick="go(\'s1\')">Station 1 starten ➜</button>');
+    }
+  } else {
+    b.classList.remove('wack'); void b.offsetWidth; b.classList.add('wack');
+    const tip = ['Was machst du ganz am Anfang einer Station?', 'Bevor du etwas aufschreibst, prüfst du die Regel in der App.', 'Erst Regel und Beispiel auf den Laufzettel – dann wird geübt.', 'Erst rechnen, dann Lösung anschauen!', 'Du rechnest im Heft. Was kommt danach?', 'Du hast verglichen. Was machst du mit Fehlern?', 'Was kommt ganz am Schluss?'][soPos];
+    fb($('#soFb'), 'bad', 'Noch nicht. ' + tip);
+  }
+});
+soStart();
+
+/* ================= STATIONEN: GERÜST ================= */
+const ABL = [['🔍','Entdecken'],['✍️','Regel'],['📝','Laufzettel'],['📖','Üben'],['👀','Lösung'],['🟢','Verbessern'],['🙂','Smiley']];
+function ablauf(stufe) { return `<div class="ablauf">${ABL.map((a, i) => `<div class="${i < stufe ? 'ok' : i === stufe ? 'on' : ''}"><span class="i">${a[0]}</span>${a[1]}</div>`).join('')}</div>`; }
+function setStufe(st, n) { $(`#${st.id} .ablaufBox`).innerHTML = ablauf(n); }
+function unlock(st, key, scroll = true) {
+  const c = $(`#${st.id}${key}`); c.classList.remove('zu');
+  if (scroll) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+}
+function regelHTML(st) {
+  return st.regel.map(p => typeof p === 'string' ? p : `<select data-ok="${p[0]}"><option value="">wählen …</option>${shuffle(p).map(o => `<option>${o}</option>`).join('')}</select>`).join('');
+}
+function buildStation(st, nr) {
+  const el = $('#' + st.id);
+  el.innerHTML = `
+  <div class="card"><h2 style="font-size:23px">Station ${nr} · ${st.titel}</h2><div class="ablaufBox">${ablauf(0)}</div></div>
+  <div class="card" id="${st.id}A"><h2>🔍 Entdecken</h2><div class="auf">${st.auftrag}</div><div class="inner" id="${st.id}Abody"></div></div>
+  <div class="card zu" id="${st.id}B"><h2>✍️ Regel</h2><div class="zuText">🔒 Erst entdecken.</div><div class="inner">
+    <div class="auf">Wähle in jedem lila Feld das passende Wort. Dann tippe auf <b>Prüfen</b>.</div>
+    <div class="regel">${regelHTML(st)}</div>
+    <div class="row"><button class="btn main" data-act="regel">✔ Prüfen</button></div><div class="rFb"></div></div></div>
+  <div class="card zu" id="${st.id}C"><h2>📝 Laufzettel · Station ${nr}</h2><div class="zuText">🔒 Erst die Regel prüfen.</div><div class="inner">
+    <div class="auf">1. Schreib die <b>grüne Regel</b> auf deinen Laufzettel (Station ${nr}).<br>2. Rechne das <b>Beispiel</b> auf dem Laufzettel.</div>
+    <div class="merk">${st.regelText}</div>
+    <div class="row" style="margin-top:12px"><button class="btn main" data-act="lz">Fertig – Beispiel vergleichen ➜</button></div>
+    <div class="lzL hidden"><div class="fb info" style="font-size:22px">So muss dein Beispiel aussehen:<div style="margin-top:8px;line-height:2.2">${st.lzLoesung}</div></div>
+    <p class="muted">Stimmt etwas nicht? Verbessere es auf dem Laufzettel mit <b>grünem Stift</b>.</p>
+    <button class="btn ok" data-act="lzOk">Mein Beispiel stimmt ✓ – weiter zum Üben</button></div></div></div>
+  <div class="card zu" id="${st.id}D"><h2>📖 Üben</h2><div class="zuText">🔒 Erst den Laufzettel ausfüllen.</div><div class="inner" id="${st.id}Dbody"></div></div>
+  <div class="card zu" id="${st.id}E"><h2>👀 Lösung · 🟢 Verbessern</h2><div class="zuText">🔒 Erst fertig rechnen.</div><div class="inner" id="${st.id}Ebody"></div></div>
+  <div class="card zu" id="${st.id}F"><h2>🙂 Smiley</h2><div class="zuText">🔒 Erst verbessern.</div><div class="inner">
+    <div class="auf">Kreuze auf dem Laufzettel bei Station ${nr} <b>ehrlich</b> an, wie gut du es verstanden hast.</div>
+    <div class="row" style="font-size:20px;gap:24px"><span>😀 verstanden</span><span>😐 muss ich noch üben</span><span>🙁 damit tu ich mir schwer</span></div>
+    <div class="row" style="margin-top:14px">${st.weiter}</div></div></div>`;
+
+  st.entdecken($(`#${st.id}Abody`), () => { setStufe(st, 1); unlock(st, 'B'); });
+
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const a = b.dataset.act;
+    if (a === 'regel') {
+      let ok = true;
+      $$(`#${st.id}B select`).forEach(s => { const g = s.value === s.dataset.ok; s.classList.toggle('good', g); s.classList.toggle('bad', !g); if (!g) ok = false; });
+      if (ok) { fb($(`#${st.id}B .rFb`), 'good', '✓ Richtig! Jetzt kommt der Laufzettel.'); b.disabled = true; setStufe(st, 2); unlock(st, 'C'); }
+      else fb($(`#${st.id}B .rFb`), 'bad', 'Die roten Felder stimmen noch nicht. Schau dir nochmal an, was du beim Entdecken gemacht hast.');
+    }
+    if (a === 'lz') { $(`#${st.id}C .lzL`).classList.remove('hidden'); b.disabled = true; }
+    if (a === 'lzOk') { b.disabled = true; setStufe(st, 3); unlock(st, 'D'); }
+    if (a === 'gerechnet') { b.disabled = true; setStufe(st, 4); unlock(st, 'E'); }
+    if (a === 'aufdecken') { $(`#${st.id}L${b.dataset.t}`).classList.remove('hidden'); b.classList.add('hidden'); setStufe(st, 5); }
+    if (a === 'verbessert') { b.disabled = true; setStufe(st, 6); unlock(st, 'F'); fertig[st.id] = true; leiste(); }
+  });
+}
+
+/* Buch-Übung mit Niveaus und Lösungen */
+function buchUebung(st, nr, teile, loes) {
+  $(`#${st.id}Dbody`).innerHTML = `
+    <div class="auf">Buch S. 24 <b>Nr. ${nr}</b> ins Heft. Schreib <b>jeden Schritt</b> auf – so wie im Beispiel auf dem Laufzettel.</div>
+    <div class="niveau">${teile.map(t => `<span class="lv">${t[0]}</span><span>${t[1]}</span>`).join('')}</div>
+    <p class="muted">Mach zuerst <b>Basis</b>. Bist du schnell fertig, machst du ★ und dann ★★.</p>
+    <div class="row"><button class="btn main" data-act="gerechnet">Ich habe fertig gerechnet ✓</button></div>`;
+  $(`#${st.id}Ebody`).innerHTML = `
+    <div class="auf">Deck nur die Lösungen auf, die du gerechnet hast. Vergleiche jede Aufgabe. Fehler verbesserst du im Heft mit <b>grünem Stift</b>.</div>
+    ${loes.map((l, i) => `<div class="loes"><div class="row" style="justify-content:space-between"><b>${l[0]}</b><button class="btn" data-act="aufdecken" data-t="${i}">👀 Lösung aufdecken</button></div><div class="items hidden" id="${st.id}L${i}">${l[1].map(x => `<span>${x}</span>`).join('')}</div></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn ok" data-act="verbessert">Alles verglichen und grün verbessert ✓</button></div>`;
+}
+const weiter = n => n <= 4 ? `<button class="btn ok" onclick="go('s${n}')">Weiter zu Station ${n} ➜</button>` : `<button class="btn ok" onclick="go('spiel')">★ Fertig? Zur Schnäppchen-Jagd ➜</button>`;
+
+/* ================= HUNDERTERFELD ================= */
+function feld(k, cls = '', k2 = 0) {
+  let h = ''; for (let i = 0; i < 100; i++) h += `<i class="${i < k ? 'f' : i < k + k2 ? 'f2' : ''}" data-i="${i}"></i>`;
+  return `<div class="feld ${cls}">${h}</div>`;
+}
+
+/* ================= STATION 1 ================= */
+const S1 = {
+  id: 's1', titel: 'Hunderterbrüche in Prozent',
+  auftrag: 'Wie viele Kästchen von 100 sind blau? Schreib es als Bruch und in Prozent.',
+  regel: ['Prozent (%) bedeutet ', ['von Hundert', 'von Zehn', 'mal Hundert'], '. Bei einem Bruch mit dem Nenner ', ['100', '10', '1000'], ' ist der ', ['Zähler', 'Nenner'], ' die Prozentzahl.'],
+  regelText: 'Prozent (%) bedeutet „von Hundert“. Bei einem Bruch mit dem Nenner 100 ist der Zähler die Prozentzahl.',
+  lzLoesung: `${fr(37, 100)} = <b>37 %</b> &nbsp;&nbsp;&nbsp;&nbsp; 1${fr(25, 100)} = ${fr('<b>125</b>', 100)} = <b>125 %</b>`,
+  weiter: weiter(2),
+  entdecken(box, done) {
+    const T = [{ k: 30, t: '🌍 So viel von der Erde ist Land.' }, { k: 70, t: '🌊 So viel von der Erde ist Wasser.' }, { k: 7 }, { k: 45 }, { k: 100, t: 'Das ganze Feld.' }, { k: 23, farbe: true }];
+    let i = 0;
+    const show = () => {
+      const t = T[i];
+      if (t.farbe) {
+        box.innerHTML = `<div class="muted">Aufgabe ${i + 1} von ${T.length}</div><p style="font-weight:700;font-size:21px">Jetzt du: Färbe genau <b>23 %</b> des Feldes. Tippe auf die Kästchen.</p>
+          <div class="row" style="align-items:flex-start;gap:24px">${feld(0, 'tap')}<div><div class="row"><button class="btn" id="s1R">+ ganze Reihe (10)</button><button class="btn" id="s1X">Alles löschen</button></div>
+          <p style="font-size:24px">gefärbt: <b id="s1N">0</b> von 100 Kästchen</p><button class="btn main" id="s1P">✔ Prüfen</button><div id="s1Fb"></div></div></div>`;
+        const cells = [...box.querySelectorAll('.feld i')];
+        const cnt = () => cells.filter(c => c.classList.contains('f')).length;
+        const upd = () => $('#s1N').textContent = cnt();
+        box.querySelector('.feld').addEventListener('click', e => { const c = e.target.closest('i'); if (c) { c.classList.toggle('f'); upd(); } });
+        $('#s1R').onclick = () => { let n = 0; for (const c of cells) { if (!c.classList.contains('f')) { c.classList.add('f'); if (++n === 10) break; } } upd(); };
+        $('#s1X').onclick = () => { cells.forEach(c => c.classList.remove('f')); upd(); };
+        $('#s1P').onclick = () => {
+          if (cnt() === 23) { fb($('#s1Fb'), 'good', `✓ Super! 23 Kästchen von 100 = ${fr(23, 100)} = 23 %`); $('#s1P').disabled = true; done(); }
+          else fb($('#s1Fb'), 'bad', `Du hast ${cnt()} Kästchen gefärbt. 23 % sind <b>23</b> von 100 Kästchen.`);
+        };
+        return;
+      }
+      box.innerHTML = `<div class="muted">Aufgabe ${i + 1} von ${T.length}</div>${t.t ? `<p style="font-weight:700;margin:4px 0 10px">${t.t}</p>` : ''}
+        <div class="row" style="gap:30px;align-items:center">${feld(t.k)}<div class="huge"><div class="row">${fr(slot(), 100)} = ${slot()} %</div>
+        <div class="row" style="margin-top:12px"><button class="btn main" id="s1P">✔ Prüfen</button><button class="btn tipp" id="s1T">💡 Tipp</button></div></div></div><div id="s1Fb"></div>`;
+      $('#s1T').onclick = () => fb($('#s1Fb'), 'info', 'Jede Reihe hat 10 Kästchen. Zähle erst die vollen Reihen, dann die einzelnen Kästchen.');
+      $('#s1P').onclick = () => {
+        const [a, b] = box.querySelectorAll('.slot'); const ok = mark(a, num(a) === t.k) & mark(b, num(b) === t.k);
+        if (ok) {
+          fb($('#s1Fb'), 'good', `✓ ${t.k} von 100 Kästchen = ${fr(t.k, 100)} = ${t.k} %${t.k === 100 ? ' – <b>100 % ist das Ganze!</b>' : ''} <button class="btn ok" id="s1W" style="margin-left:10px">Weiter ➜</button>`);
+          $('#s1P').disabled = true; $('#s1W').onclick = () => { i++; show(); };
+        } else fb($('#s1Fb'), 'bad', 'Noch nicht. Zähle die blauen Kästchen nochmal.');
+      };
+    };
+    show();
+  }
+};
+/* Station 1 Üben: Prozent-Blitz (Buch Nr. 2) */
+function s1Uebung() {
+  const A = [['a', 19], ['a', 45], ['a', 61], ['a', 3], ['a', 114], ['a', 150, '1', 50], ['b', 75], ['b', 9], ['b', 28], ['b', 100], ['b', 250], ['b', 205, '2', 5]];
+  let i = 0, fehler = [], punkte = 0;
+  $('#s1Dbody').innerHTML = `<div class="auf">⚡ <b>Prozent-Blitz</b> – Buch S. 24 Nr. 2 auf dem iPad. Schreib den Bruch als Prozentsatz.</div><div id="s1G"></div>`;
+  $('#s1Ebody').innerHTML = `<div class="zuText" style="display:block">Erst den Prozent-Blitz fertig spielen.</div>`;
+  const zeig = a => a[2] ? `${a[2]}${fr(a[3], 100)}` : fr(a[1], 100);
+  const show = () => {
+    if (i >= A.length) {
+      $('#s1G').innerHTML = `<div class="fb good">⚡ Geschafft! ${punkte} von 12 beim ersten Versuch richtig.</div><button class="btn main" data-act="gerechnet" style="margin-top:10px">Weiter ➜</button>`;
+      $('#s1Ebody').innerHTML = fehler.length
+        ? `<div class="auf">Diese Aufgaben waren beim ersten Versuch falsch. Schreib sie <b>richtig</b> mit <b>grünem Stift</b> ins Heft:</div><div class="loes"><div class="items">${fehler.map(a => `<span>${zeig(a)} = ${a[1]} %</span>`).join('')}</div></div><button class="btn ok" data-act="verbessert">Ins Heft geschrieben ✓</button>`
+        : `<div class="fb good">🎉 Keine Fehler – nichts zu verbessern!</div><button class="btn ok" data-act="verbessert" style="margin-top:10px">Weiter ✓</button>`;
+      setStufe(S1, 4); return;
+    }
+    const a = A[i]; let erst = true;
+    $('#s1G').innerHTML = `<div class="row" style="justify-content:space-between"><span class="muted">${a[0]}) · Aufgabe ${i + 1} von 12</span><span class="muted">⭐ ${punkte}</span></div>
+      <div class="row huge" style="margin:14px 0">${zeig(a)} = ${slot()} %</div>
+      <div class="row"><button class="btn main" id="bP">✔ Prüfen</button>${a[2] ? '<button class="btn tipp" id="bT">💡 Tipp</button>' : ''}</div><div id="bFb"></div>`;
+    const s = $('#s1G .slot'); if (!$('#s1D').classList.contains('zu')) setActive(s);
+    if (a[2]) $('#bT').onclick = () => fb($('#bFb'), 'info', `1 Ganzes = ${fr(100, 100)} = 100 %. Also ${a[2]}${fr(a[3], 100)} = ${fr(a[1], 100)}.`);
+    $('#bP').onclick = () => {
+      if (mark(s, num(s) === a[1])) {
+        if (erst) punkte++; fb($('#bFb'), 'good', '✓ Richtig!'); $('#bP').disabled = true; setActive(null);
+        setTimeout(() => { i++; show(); }, 700);
+      } else {
+        if (erst) fehler.push(a); erst = false;
+        fb($('#bFb'), 'bad', `Leider falsch. Richtig ist <b>${a[1]} %</b>. Tipp es jetzt richtig ein.`);
+        s.dataset.v = ''; s.textContent = ''; setActive(s);
+      }
+    };
+  };
+  show();
+}
+
+/* ================= STATION 2 ================= */
+const S2 = {
+  id: 's2', titel: 'Brüche in Prozent',
+  auftrag: '⚔️ Rabatt-Duell: Welcher Shop gibt mehr Rabatt? Mach aus dem Bruch zuerst einen Bruch mit dem Nenner 100.',
+  regel: ['Ich ', ['erweitere', 'addiere', 'vertausche'], ' oder ', ['kürze', 'subtrahiere', 'multipliziere'], ' den Bruch, bis im Nenner ', ['100', '10', '1'], ' steht. Dann schreibe ich den ', ['Zähler', 'Nenner'], ' als Prozentsatz.'],
+  regelText: 'Ich erweitere oder kürze den Bruch, bis im Nenner 100 steht. Dann schreibe ich den Zähler als Prozentsatz.',
+  lzLoesung: `${fr(3, 4)} <span class="muted">·25</span> = ${fr('<b>75</b>', '<b>100</b>')} = <b>75 %</b> &nbsp;&nbsp;&nbsp;&nbsp; ${fr(27, 300)} <span class="muted">:3</span> = ${fr('<b>9</b>', '<b>100</b>')} = <b>9 %</b>`,
+  weiter: weiter(3),
+  entdecken(box, done) {
+    const D = [{ n: 1, d: 4, b: 20 }, { n: 3, d: 5, b: 55 }, { n: 7, d: 20, b: 40 }, { n: 3, d: 20, b: 15 }, { n: 33, d: 300, b: 10 }];
+    let i = 0;
+    const show = () => {
+      const t = D[i]; const p = t.n * 100 / t.d; let op = null;
+      box.innerHTML = `<div class="muted">Duell ${i + 1} von ${D.length}</div>
+        <div class="duell"><div class="shop"><div class="n">🏬 Shop A</div><div class="tag">Spare ${fr(t.n, t.d)}</div></div><div class="vs">VS</div><div class="shop"><div class="n">🏪 Shop B</div><div class="tag">−${t.b} %</div></div></div>
+        <div class="schritt akt" id="d1"><div class="t">① Mach aus ${fr(t.n, t.d)} einen Bruch mit dem Nenner 100.</div>
+          <div class="row"><button class="btn" data-op="e">· erweitern mit</button><button class="btn" data-op="k">: kürzen mit</button>${slot()}<button class="btn main" id="dTry">Ausprobieren ➜</button><button class="btn tipp" id="dT">💡 Tipp</button></div><div id="d1Fb"></div></div>
+        <div class="schritt hidden" id="d2"><div class="t">② Wie viel Prozent sind das?</div><div class="row huge">${fr(t.n, t.d)} = ${fr(t.n * 100 / t.d, 100)} = ${slot()} %<button class="btn main" id="dP2">✔ Prüfen</button></div><div id="d2Fb"></div></div>
+        <div class="schritt hidden" id="d3"><div class="t">③ Welcher Shop gibt mehr Rabatt?</div><div class="row"><button class="btn" data-w="A">🏬 Shop A</button><button class="btn" data-w="B">🏪 Shop B</button><button class="btn" data-w="g">gleich viel</button></div><div id="d3Fb"></div></div>`;
+      box.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { op = b.dataset.op; box.querySelectorAll('[data-op]').forEach(x => x.classList.toggle('sel', x === b)); });
+      $('#dT').onclick = () => fb($('#d1Fb'), 'info', t.d < 100 ? `Nullmacher: ${t.d} · ☐ = 100. Welche Zahl passt?` : `${t.d} ist zu groß. Kürze: ${t.d} : ☐ = 100.`);
+      $('#dTry').onclick = () => {
+        const s = $('#d1 .slot'); const f = num(s);
+        if (!op) return fb($('#d1Fb'), 'bad', 'Wähle zuerst: erweitern oder kürzen?');
+        if (!(f > 0)) return fb($('#d1Fb'), 'bad', 'Tippe eine Zahl ins Feld.');
+        const nn = op === 'e' ? t.n * f : t.n / f, dd = op === 'e' ? t.d * f : t.d / f;
+        if (dd === 100 && Number.isInteger(nn)) {
+          mark(s, true); box.querySelectorAll('[data-op]').forEach(x => x.disabled = true); $('#dTry').disabled = true;
+          fb($('#d1Fb'), 'good', `✓ ${fr(t.n, t.d)} ${op === 'e' ? '·' : ':'}${f} = ${fr(nn, 100)}`);
+          $('#d2').classList.remove('hidden'); setActive($('#d2 .slot'));
+        } else { mark(s, false); fb($('#d1Fb'), 'bad', Number.isInteger(dd) && Number.isInteger(nn) ? `Dann steht im Nenner ${dd} – nicht 100. Probier eine andere Zahl.` : 'Das geht nicht ohne Rest. Probier etwas anderes.'); }
+      };
+      $('#dP2').onclick = () => {
+        const s = $('#d2 .slot');
+        if (mark(s, num(s) === p)) { fb($('#d2Fb'), 'good', `✓ Shop A gibt ${p} % Rabatt.`); $('#dP2').disabled = true; setActive(null); $('#d3').classList.remove('hidden'); }
+        else fb($('#d2Fb'), 'bad', 'Schau auf den Zähler vom Hunderterbruch.');
+      };
+      box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+        const r = p > t.b ? 'A' : p < t.b ? 'B' : 'g';
+        if (b.dataset.w === r) {
+          box.querySelectorAll('[data-w]').forEach(x => x.disabled = true); b.classList.add('sel');
+          fb($('#d3Fb'), 'good', `✓ ${r === 'g' ? 'Beide geben gleich viel: ' + p + ' %!' : 'Shop ' + r + ' gibt mehr Rabatt.'}
+            <div class="row" style="margin-top:10px;gap:24px;font-size:16px"><div>🏬 A: ${p} %${feld(p, 'mini')}</div><div>🏪 B: ${t.b} %${feld(t.b, 'mini')}</div></div>
+            <button class="btn ok" id="dW" style="margin-top:10px">${i < D.length - 1 ? 'Nächstes Duell ➜' : 'Fertig ✓'}</button>`);
+          $('#dW').onclick = () => { i++; if (i < D.length) show(); else { box.innerHTML = '<div class="fb good">🏆 Alle Duelle geschafft! Jetzt kommt die Regel.</div>'; done(); } };
+        } else fb($('#d3Fb'), 'bad', `Vergleiche: Shop A gibt ${p} %, Shop B gibt ${t.b} %.`);
+      });
+    };
+    show();
+  }
+};
+
+/* ================= STATION 3 ================= */
+const S3 = {
+  id: 's3', titel: 'Prozent in Brüche',
+  auftrag: '🏷️ Preisschild rückwärts: Schreib den Prozentsatz als Bruch und kürze so weit wie möglich.',
+  regel: ['Ich schreibe den Prozentsatz als Bruch mit dem Nenner ', ['100', '10', '1000'], '. Dann ', ['kürze', 'erweitere', 'addiere'], ' ich ', ['so weit wie möglich', 'einmal mit 2', 'mit 100'], '.'],
+  regelText: 'Ich schreibe den Prozentsatz als Bruch mit dem Nenner 100. Dann kürze ich so weit wie möglich.',
+  lzLoesung: `60 % = ${fr('<b>60</b>', 100)} <span class="muted">:20</span> = ${fr('<b>3</b>', '<b>5</b>')} &nbsp;&nbsp;&nbsp;&nbsp; 8 % = ${fr('<b>8</b>', 100)} <span class="muted">:4</span> = ${fr('<b>2</b>', '<b>25</b>')}`,
+  weiter: weiter(4),
+  entdecken(box, done) {
+    const P = [[50, 'Das ist <b>die Hälfte</b>!'], [25, 'Das ist <b>ein Viertel</b>!'], [20, 'Das ist <b>ein Fünftel</b>!'], [75, 'Das sind <b>drei Viertel</b>!'], [4, '4 von 100 sind so viel wie 1 von 25.'], [35, '']];
+    let i = 0;
+    const show = () => {
+      const [p, txt] = P[i]; let z = p, n = 100;
+      box.innerHTML = `<div class="muted">Schild ${i + 1} von ${P.length}</div>
+        <div class="row" style="gap:24px;align-items:center"><div class="shop"><div class="n">Black Friday</div><div class="tag">−${p} %</div></div>${feld(p, 'mini')}</div>
+        <div class="schritt akt"><div class="t">① Schreib ${p} % als Bruch mit dem Nenner 100.</div><div class="row huge">${p} % = ${fr(slot(), 100)}<button class="btn main" id="pP">✔ Prüfen</button></div><div id="pFb"></div></div>
+        <div class="schritt hidden" id="pK"><div class="t">② Kürze so weit wie möglich.</div><div class="row huge" id="pKette"></div>
+          <div class="row" style="margin-top:10px"><span style="font-size:22px;font-weight:700">: kürzen mit</span>${slot()}<button class="btn main" id="pKu">Kürzen ➜</button><button class="btn tipp" id="pT">💡 Tipp</button></div><div id="pKFb"></div></div>`;
+      setActive(box.querySelector('.slot'));
+      const kette = () => $('#pKette').innerHTML = `${p} % = ${fr(p, 100)}` + (z !== p ? ` = ${fr(z, n)}` : '');
+      $('#pP').onclick = () => {
+        const s = box.querySelector('.slot');
+        if (mark(s, num(s) === p)) { $('#pP').disabled = true; fb($('#pFb'), 'good', '✓'); $('#pK').classList.remove('hidden'); kette(); setActive($('#pK .slot')); }
+        else fb($('#pFb'), 'bad', `${p} % heißt ${p} von 100.`);
+      };
+      $('#pT').onclick = () => fb($('#pKFb'), 'info', 'Durch welche Zahl kannst du Zähler <b>und</b> Nenner ohne Rest teilen? Probier 2, 5, 10, 25 …');
+      $('#pKu').onclick = () => {
+        const s = $('#pK .slot'); const f = num(s);
+        if (!(f > 1) || z % f || n % f) { mark(s, false); return fb($('#pKFb'), 'bad', f === 1 ? 'Mit 1 ändert sich nichts.' : `Das geht nicht ohne Rest. ${z} und ${n} müssen beide durch die Zahl teilbar sein.`); }
+        z /= f; n /= f; kette(); s.dataset.v = ''; s.textContent = ''; s.classList.remove('bad');
+        if (gcd(z, n) === 1) {
+          s.classList.add('lock'); $('#pKu').disabled = true; setActive(null);
+          fb($('#pKFb'), 'good', `✓ Fertig gekürzt: ${p} % = ${fr(z, n)}. ${txt} <button class="btn ok" id="pW" style="margin-left:8px">${i < P.length - 1 ? 'Nächstes Schild ➜' : 'Fertig ✓'}</button>`);
+          $('#pW').onclick = () => { i++; if (i < P.length) show(); else { box.innerHTML = '<div class="fb good">🏷️ Alle Schilder geschafft! Jetzt kommt die Regel.</div>'; done(); } };
+        } else fb($('#pKFb'), 'info', `Gut! ${fr(z, n)} kannst du aber <b>noch weiter</b> kürzen.`);
+      };
+    };
+    show();
+  }
+};
+
+/* ================= STATION 4 ================= */
+const S4 = {
+  id: 's4', titel: 'Dezimalbrüche und Prozent',
+  auftrag: '🔄 Übersetzer: Ein Wert ist gegeben. Fülle die anderen zwei Felder aus.',
+  regel: ['Ich mache zuerst einen Bruch mit dem Nenner ', ['100', '10', '1'], '. Daraus lese ich den ', ['Prozentsatz', 'Nenner', 'Rabatt'], ' oder den ', ['Dezimalbruch', 'Stammbruch', 'Nenner'], ' ab.'],
+  regelText: 'Ich mache zuerst einen Bruch mit dem Nenner 100. Daraus lese ich den Prozentsatz oder den Dezimalbruch ab.',
+  lzLoesung: `0,45 = ${fr('<b>45</b>', 100)} = <b>45 %</b> &nbsp;&nbsp;&nbsp;&nbsp; 9 % = ${fr('<b>9</b>', 100)} = <b>0,09</b>`,
+  weiter: weiter(5),
+  entdecken(box, done) {
+    const U = [['d', 15], ['p', 32], ['d', 7], ['p', 90], ['d', 145], ['p', 110]];
+    let i = 0;
+    const show = () => {
+      const [g, h] = U[i];
+      const dz = g === 'd' ? `<b>${dez(h)}</b>` : slot(), pz = g === 'p' ? `<b>${h} %</b>` : `${slot()} %`;
+      box.innerHTML = `<div class="muted">Aufgabe ${i + 1} von ${U.length}</div>
+        <div class="row muted" style="gap:0;font-weight:700;margin-top:8px"><span style="width:160px">Dezimalbruch</span><span style="width:140px">Hunderterbruch</span><span>Prozentsatz</span></div>
+        <div class="row huge" style="margin:6px 0 12px">${dz} = ${fr(slot(), 100)} = ${pz}</div>
+        <div class="row"><button class="btn main" id="uP">✔ Prüfen</button><button class="btn tipp" id="uT">💡 Tipp</button></div><div id="uFb"></div>`;
+      setActive(box.querySelector('.slot'));
+      $('#uT').onclick = () => fb($('#uFb'), 'info', `Die Ziffern über den Nullen stehen hinter dem Komma:<br>${fr(7, 100)} = 0,07 &nbsp; ${fr(45, 100)} = 0,45 &nbsp; ${fr(145, 100)} = 1,45`);
+      $('#uP').onclick = () => {
+        let ok = true;
+        box.querySelectorAll('.slot').forEach(s => {
+          const inFr = s.closest('.fr'), inP = !inFr && s.nextSibling && /%/.test(s.nextSibling.textContent || '');
+          const soll = inFr || inP ? h : h / 100;
+          if (!mark(s, Math.abs(num(s) - soll) < 1e-9)) ok = false;
+        });
+        if (ok) {
+          fb($('#uFb'), 'good', `✓ ${dez(h)} = ${fr(h, 100)} = ${h} % <button class="btn ok" id="uW" style="margin-left:8px">${i < U.length - 1 ? 'Weiter ➜' : 'Fertig ✓'}</button>`); $('#uP').disabled = true; setActive(null);
+          $('#uW').onclick = () => { i++; if (i < U.length) show(); else { box.innerHTML = '<div class="fb good">🔄 Super übersetzt! Jetzt kommt die Regel.</div>'; done(); } };
+        } else fb($('#uFb'), 'bad', 'Die roten Felder stimmen noch nicht. Fang beim Hunderterbruch an.');
+      };
+    };
+    show();
+  }
+};
+
+/* ================= STATIONEN AUFBAUEN ================= */
+buildStation(S1, 1); s1Uebung();
+buildStation(S2, 2);
+buchUebung(S2, 3, [['Basis', 'Nr. 3 a)'], ['★', 'Nr. 3 c)'], ['★★', 'Nr. 3 d)']], [
+  ['Nr. 3 a)', [`${fr(1, 4)} = ${fr(25, 100)} = 25 %`, `${fr(7, 20)} = ${fr(35, 100)} = 35 %`, `${fr(1, 5)} = ${fr(20, 100)} = 20 %`, `${fr(3, 10)} = ${fr(30, 100)} = 30 %`, `${fr(7, 25)} = ${fr(28, 100)} = 28 %`, `${fr(11, 50)} = ${fr(22, 100)} = 22 %`]],
+  ['★ Nr. 3 c)', [`${fr(18, 300)} = ${fr(6, 100)} = 6 %`, `${fr(66, 600)} = ${fr(11, 100)} = 11 %`, `${fr(32, 400)} = ${fr(8, 100)} = 8 %`, `${fr(45, 900)} = ${fr(5, 100)} = 5 %`, `${fr(120, 1200)} = ${fr(10, 100)} = 10 %`]],
+  ['★★ Nr. 3 d)', [`${fr(33, 300)} = ${fr(11, 100)} = 11 %`, `${fr(88, 400)} = ${fr(22, 100)} = 22 %`, `${fr(84, 700)} = ${fr(12, 100)} = 12 %`, `${fr(15, 1500)} = ${fr(1, 100)} = 1 %`, `${fr(72, 800)} = ${fr(9, 100)} = 9 %`]]
+]);
+buildStation(S3, 3);
+buchUebung(S3, 4, [['Basis', 'Nr. 4 a)'], ['★', 'Nr. 4 c)'], ['★★', 'Nr. 4 d)']], [
+  ['Nr. 4 a)', [`50 % = ${fr(50, 100)} = ${fr(1, 2)}`, `20 % = ${fr(20, 100)} = ${fr(1, 5)}`, `10 % = ${fr(10, 100)} = ${fr(1, 10)}`, `5 % = ${fr(5, 100)} = ${fr(1, 20)}`]],
+  ['★ Nr. 4 c)', [`16 % = ${fr(16, 100)} = ${fr(4, 25)}`, `18 % = ${fr(18, 100)} = ${fr(9, 50)}`, `26 % = ${fr(26, 100)} = ${fr(13, 50)}`, `8 % = ${fr(8, 100)} = ${fr(2, 25)}`]],
+  ['★★ Nr. 4 d)', [`90 % = ${fr(90, 100)} = ${fr(9, 10)}`, `42 % = ${fr(42, 100)} = ${fr(21, 50)}`, `35 % = ${fr(35, 100)} = ${fr(7, 20)}`, `56 % = ${fr(56, 100)} = ${fr(14, 25)}`]]
+]);
+buildStation(S4, 4);
+buchUebung(S4, 6, [['Basis', 'Nr. 6 a)'], ['★', 'Nr. 6 b)'], ['★★', 'Nr. 5 c)']], [
+  ['Nr. 6 a)', [`44 % = ${fr(44, 100)} = 0,44`, `25 % = ${fr(25, 100)} = 0,25`, `91 % = ${fr(91, 100)} = 0,91`, `110 % = ${fr(110, 100)} = 1,10`]],
+  ['★ Nr. 6 b)', [`17 % = ${fr(17, 100)} = 0,17`, `10 % = ${fr(10, 100)} = 0,10`, `100 % = ${fr(100, 100)} = 1,00`, `183 % = ${fr(183, 100)} = 1,83`]],
+  ['★★ Nr. 5 c)', [`1,75 = ${fr(175, 100)} = 175 %`, `1,02 = ${fr(102, 100)} = 102 %`, `1,11 = ${fr(111, 100)} = 111 %`, `3,00 = ${fr(300, 100)} = 300 %`, `1,20 = ${fr(120, 100)} = 120 %`]]
+]);
+$('#s4Dbody .auf').innerHTML = 'Buch S. 24 <b>Nr. 6</b> ins Heft. Schreib immer den <b>Hunderterbruch</b> dazwischen: 32 % = <span class="fr z"><span>32</span><span>100</span></span> = 0,32';
+
+/* ================= SPIEL: SCHNÄPPCHEN-JAGD ================= */
+const PW = [2, 4, 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 100, 120, 150];
+const darst = (h, art) => {
+  if (art === 'p') return `${h} %`;
+  if (art === 'd') return dez(h);
+  if (art === 'h') return fr(h, 100);
+  const g = gcd(h, 100); return fr(h / g, 100 / g);
+};
+let gT, gZeit, gPkt, gSerie, gBest = 0;
+function gRunde() {
+  const h = pick(PW); const arten = shuffle(['p', 'd', 'b', 'h']); const a = arten[0], b = arten[1] === 'h' && a === 'b' ? 'p' : arten[1];
+  const g = gcd(h, 100); const red = h / g, rnn = 100 / g;
+  const falsch = new Set();
+  const kandidaten = [h + 10, h - 5, h * 10 > 300 ? h + 1 : h * 10, red <= 100 && red !== h ? red : h + 20, rnn !== 100 ? rnn : h + 2].filter(x => x > 0 && x !== h);
+  shuffle(kandidaten).forEach(x => falsch.size < 3 && falsch.add(x));
+  while (falsch.size < 3) falsch.add(h + falsch.size + 3);
+  const opts = shuffle([{ h, ok: true }, ...[...falsch].map(x => ({ h: x, ok: false }))]);
+  $('#gZiel').innerHTML = darst(h, a);
+  $('#gOpt').innerHTML = opts.map(o => `<button data-ok="${o.ok}">${darst(o.h, b)}</button>`).join('');
+}
+$('#gOpt').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  $$('#gOpt button').forEach(x => x.disabled = true);
+  if (b.dataset.ok === 'true') { gSerie++; gPkt += 10 + (gSerie >= 3 ? 5 : 0); b.classList.add('good'); }
+  else { gSerie = 0; b.classList.add('bad'); $('#gOpt button[data-ok="true"]').classList.add('good'); }
+  $('#gPkt').textContent = gPkt; $('#gSerie').textContent = gSerie >= 3 ? `🔥 ${gSerie}er-Serie (+5 Bonus)` : '';
+  setTimeout(() => gZeit > 0 && gRunde(), b.dataset.ok === 'true' ? 450 : 1300);
+});
+$('#gGo').onclick = () => {
+  gZeit = 90; gPkt = 0; gSerie = 0; $('#gPkt').textContent = 0; $('#gSerie').textContent = '';
+  $('#gStart').classList.add('hidden'); $('#gEnd').classList.add('hidden'); $('#gPlay').classList.remove('hidden'); gRunde();
+  clearInterval(gT); gT = setInterval(() => {
+    gZeit--; $('#gZeit').textContent = gZeit; $('#gBar').style.width = (gZeit / 90 * 100) + '%';
+    if (gZeit <= 0) {
+      clearInterval(gT); gBest = Math.max(gBest, gPkt); $('#gPlay').classList.add('hidden');
+      $('#gEnd').classList.remove('hidden');
+      $('#gEnd').innerHTML = `<div class="e">🛍️</div><p style="font-size:26px;font-weight:800;margin:6px 0">${gPkt} Punkte</p><p class="muted">Dein Rekord heute: ${gBest}</p><button class="btn main" onclick="$('#gGo').click()">Nochmal ➜</button>`;
+      $('#gBest').textContent = 'Rekord: ' + gBest;
+    }
+  }, 1000);
+};
+
+/* ================= EXIT-TICKET ================= */
+let X = [], xi = 0, xr = 0;
+function xAufgaben() {
+  const k = pick([7, 13, 29, 41, 58, 63, 86, 94]);
+  const b = pick([[3, 4], [2, 5], [9, 20], [7, 25], [3, 50], [4, 5]]);
+  const p = pick([[20, 1, 5], [25, 1, 4], [40, 2, 5], [75, 3, 4], [10, 1, 10], [80, 4, 5]]);
+  const d = pick([3, 6, 9, 35, 48, 72]);
+  return [
+    { q: 'Schreib als Prozentsatz.', show: `${fr(k, 100)} =`, ans: ['%'], soll: [k] },
+    { q: 'Schreib als Prozentsatz.', show: `${fr(b[0], b[1])} =`, ans: ['%'], soll: [b[0] * 100 / b[1]] },
+    { q: 'Schreib als Bruch und kürze so weit wie möglich.', show: `${p[0]} % =`, ans: ['fr'], soll: [p[1], p[2]] },
+    { q: 'Schreib als Prozentsatz.', show: `${dez(d)} =`, ans: ['%'], soll: [d] }
+  ];
+}
+function xShow() {
+  const t = X[xi];
+  $('#xNr').textContent = `Aufgabe ${xi + 1} von 4`; $('#xPrompt').textContent = t.q;
+  $('#xAns').innerHTML = t.show + ' ' + (t.ans[0] === 'fr' ? fr(slot(), slot()) : slot() + ' %');
+  setActive($('#xAns .slot'));
+}
+$('#xGo').onclick = () => { X = xAufgaben(); xi = 0; xr = 0; $('#xStart').classList.add('hidden'); $('#xEnd').classList.add('hidden'); $('#xTask').classList.remove('hidden'); xShow(); };
+$('#xNext').onclick = () => {
+  const t = X[xi]; const s = [...$$('#xAns .slot')];
+  if (s.some(x => isNaN(num(x)))) return;
+  if (s.every((x, j) => num(x) === t.soll[j])) xr++;
+  xi++; setActive(null);
+  if (xi < 4) return xShow();
+  $('#xTask').classList.add('hidden'); $('#xEnd').classList.remove('hidden');
+  const msg = xr === 4 ? '🌟 Alles richtig! Du kannst Prozente umwandeln.' : xr === 3 ? '👍 Fast alles! Schau dir die Station mit dem Fehler nochmal an.' : '💪 Schau dir die Musterbeispiele auf deinem Laufzettel nochmal an. Nächste Stunde üben wir weiter.';
+  $('#xEnd').innerHTML = `<div class="vorne"><div style="font-size:64px;font-weight:900">${xr} / 4</div><p style="font-size:21px">${msg}</p><p class="muted">Richtige Lösungen: ${X.map(t => t.show + ' ' + (t.ans[0] === 'fr' ? fr(t.soll[0], t.soll[1]) : t.soll[0] + ' %')).join(' &nbsp;·&nbsp; ')}</p></div>`;
+  fertig.exit = true; leiste();
+};
+
+go('start');
+</script>
+</body>
+</html>
