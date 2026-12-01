@@ -109,6 +109,8 @@ main{max-width:980px;margin:0 auto;padding:16px}
 .karte.wack{animation:wack .35s;border-color:var(--red);background:var(--redSoft)}
 @keyframes wack{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .ordnung{display:grid;gap:6px;margin-top:10px}
+.anleitung{margin:4px 0 0;padding-left:28px;font-size:19px;line-height:1.5}
+.anleitung li{margin:4px 0}
 .ordnung div{background:var(--greenSoft);border:2px solid #9fd39b;border-radius:12px;padding:8px 12px;font-weight:700;display:flex;gap:10px;align-items:center}
 .ordnung b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
 .platz{border:2px dashed #c9d6e3!important;background:#fafbfc!important;color:#aab6c3}
@@ -171,8 +173,20 @@ main{max-width:980px;margin:0 auto;padding:16px}
 <section id="so" class="hidden">
   <div class="card">
     <h2>🧭 So arbeitest du in der Lernwerkstatt</h2>
-    <div class="auf">Du arbeitest allein oder zu zweit. Du machst die Stationen <b>1 → 2 → 3 → 4</b> der Reihe nach.<br>Jede Station läuft <b>immer gleich</b> ab.</div>
-    <p style="margin:6px 0"><b>Bring die 7 Schritte in die richtige Reihenfolge.</b> Tippe den <b>ersten</b> Schritt zuerst an.</p>
+    <div class="auf">Du arbeitest allein oder zu zweit. Du machst die Stationen <b>1 → 2 → 3 → 4</b> der Reihe nach.<br>Jede Station läuft <b>immer gleich</b> ab:</div>
+    <ol class="anleitung">
+      <li><b>🔍 Entdecken:</b> Du löst die Aufgaben in der App.</li>
+      <li><b>✍️ Regel:</b> Du ergänzt die Regel in der App und tippst auf <b>Prüfen</b>.</li>
+      <li><b>📝 Laufzettel:</b> Du schreibst die Regel ab und rechnest das Beispiel. Dann vergleichst du mit der App.</li>
+      <li><b>📖 Üben:</b> Du rechnest die Aufgaben aus der App im <b>Merkheft</b> – so wie bei „Schreibe so“.</li>
+      <li><b>👀 Lösung:</b> Erst wenn du fertig bist, deckst du die Lösung auf und vergleichst.</li>
+      <li><b>🟢 Verbessern:</b> Fehler verbesserst du mit grünem Stift.</li>
+      <li><b>🙂 Smiley:</b> Du kreuzt auf dem Laufzettel an, wie gut du es kannst.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>✅ Hast du es verstanden?</h2>
+    <p style="margin:0 0 6px">Tippe die 7 Schritte in der <b>richtigen Reihenfolge</b> an. Fang mit Schritt 1 an. Du darfst oben nachschauen.</p>
     <div class="ordnung" id="ordnung"></div>
     <div class="karten" id="karten"></div>
     <div id="soFb"></div>
